@@ -1,0 +1,1126 @@
+// ========== АККОРДЕОН ==========
+// Открыть/закрыть блок
+function toggleAccordion(header) {
+    const item = header.parentElement;
+    item.classList.toggle('open');
+}
+
+// ========== ИНТЕРАКТИВ №1: Однозначное декодирование ==========
+
+// Слова для заданий (5 букв, без повторов)
+const WORDS_BASE = [
+    'ПЕНАЛ', 'МЕТЛА', 'ПЛИТА', 'КАМИН', 'КОМАР',
+    'СПИНА', 'ТРОПА', 'СМЕНА', 'ПЕНКА', 'НОМЕР'
+];
+
+// Буквы для добавления в алфавит (2 "лишние")
+const EXTRA_LETTERS = ['А','Е','И','О','К','Л','М','Н','П','Р','С','Т'];
+
+let currentTask = null;
+let selectedOptionIndex = null;
+
+// ========== ДЕРЕВО КОДОВ ==========
+
+// Узел дерева: буква (если лист), дети left/right
+function createNode() {
+    return { letter: null, left: null, right: null };
+}
+
+// Строим случайное дерево с заданным числом листьев (глубина до 4)
+function buildTree(leafCount) {
+    const root = createNode();
+    let leaves = [root];
+
+    while (leaves.length < leafCount) {
+        const candidates = leaves.filter(node => getDepth(root, node) < 4);
+        if (candidates.length === 0) break;
+
+        const node = candidates[Math.floor(Math.random() * candidates.length)];
+        node.left = createNode();
+        node.right = createNode();
+
+        const idx = leaves.indexOf(node);
+        leaves.splice(idx, 1, node.left, node.right);
+    }
+
+    return { root, leaves };
+}
+
+// Считаем глубину узла (для проверки лимита)
+function getDepth(root, target) {
+    function search(node, depth) {
+        if (!node) return -1;
+        if (node === target) return depth;
+        return Math.max(
+            search(node.left, depth + 1),
+            search(node.right, depth + 1)
+        );
+    }
+    return search(root, 0);
+}
+
+// Собираем коды листьев: left = '0', right = '1'
+function collectLeafCodes(root) {
+    const codes = [];
+
+    function traverse(node, path) {
+        if (!node) return;
+        if (!node.left && !node.right) {
+            codes.push(path);
+            return;
+        }
+        traverse(node.left, path + '0');
+        traverse(node.right, path + '1');
+    }
+
+    traverse(root, '');
+    return codes;
+}
+
+// ========== ПРОВЕРКИ ==========
+
+// Префиксный ли код (ни одно слово не начало другого)
+function isPrefixCode(codes) {
+    const words = Object.values(codes);
+    for (let i = 0; i < words.length; i++) {
+        for (let j = 0; j < words.length; j++) {
+            if (i !== j && words[j].startsWith(words[i])) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+// Сколько способов декодирования (limit=2 — хватит "0, 1 или 2+")
+function countDecodings(message, codes, limit = 2) {
+    const codeWords = Object.values(codes);
+    const memo = {};
+
+    function tryDecode(pos) {
+        if (pos === message.length) return 1;
+        if (memo[pos] !== undefined) return memo[pos];
+
+        let count = 0;
+        for (const code of codeWords) {
+            if (message.startsWith(code, pos)) {
+                count += tryDecode(pos + code.length);
+                if (count >= limit) {
+                    memo[pos] = count;
+                    return count;
+                }
+            }
+        }
+        memo[pos] = count;
+        return count;
+    }
+
+    return tryDecode(0);
+}
+
+// ========== ГЕНЕРАЦИЯ КОДОВ ==========
+
+// Правильный (префиксный) код через дерево
+function generatePrefixCode(letters) {
+    const { root } = buildTree(letters.length);
+    const leafCodes = collectLeafCodes(root);
+
+    // Перемешиваем коды, чтобы буквы не были привязаны к порядку
+    const shuffled = [...leafCodes].sort(() => Math.random() - 0.5);
+
+    const result = {};
+    letters.forEach((letter, i) => {
+        result[letter] = shuffled[i];
+    });
+
+    return result;
+}
+
+// Неправильный код: та же длина, что и правильный, но случайные 0/1
+function generateRandomCode(alphabet, correctCode) {
+    const result = {};
+    alphabet.forEach(letter => {
+        const len = correctCode[letter].length;
+        let code = '';
+        for (let j = 0; j < len; j++) {
+            code += Math.random() < 0.5 ? '0' : '1';
+        }
+        result[letter] = code;
+    });
+    return result;
+}
+
+// Форматируем код: "А=0, Б=10, В=110"
+function formatCode(codes) {
+    return Object.entries(codes)
+        .map(([letter, code]) => `${letter}=${code}`)
+        .join(',  ');
+}
+
+// ========== СБОРКА ЗАДАНИЯ ==========
+
+function generateDecodingTask() {
+    // Случайное слово
+    const word = WORDS_BASE[Math.floor(Math.random() * WORDS_BASE.length)];
+    const wordLetters = [...new Set(word.split(''))];
+
+    // Алфавит: буквы слова + 2 лишние
+    const remaining = EXTRA_LETTERS.filter(l => !wordLetters.includes(l));
+    const shuffledRemaining = remaining.sort(() => Math.random() - 0.5);
+    const alphabet = [...wordLetters, ...shuffledRemaining.slice(0, 2)]
+        .sort(() => Math.random() - 0.5);
+
+    // Правильный код и сообщение
+    const correctCode = generatePrefixCode(alphabet);
+    const encoded = word.split('').map(l => correctCode[l]).join('');
+
+    // Три неправильных кода
+    const wrongCodes = [];
+    let attempts = 0;
+    const maxAttempts = 500;
+
+    while (wrongCodes.length < 3 && attempts < maxAttempts) {
+        attempts++;
+        const wrong = generateRandomCode(alphabet, correctCode);
+
+        // Все коды внутри набора уникальны
+        const values = Object.values(wrong);
+        if (new Set(values).size !== values.length) continue;
+
+        // Сообщение не должно декодироваться этим кодом
+        if (countDecodings(encoded, wrong) > 0) continue;
+
+        // Не дубликат уже добавленных
+        const wrongStr = formatCode(wrong);
+        if (wrongCodes.some(w => formatCode(w) === wrongStr)) continue;
+
+        wrongCodes.push(wrong);
+    }
+
+    if (wrongCodes.length < 3) {
+        return generateDecodingTask();
+    }
+
+    // Перемешиваем 4 варианта
+    const options = [
+        { codes: correctCode, isCorrect: true },
+        ...wrongCodes.map(c => ({ codes: c, isCorrect: false }))
+    ].sort(() => Math.random() - 0.5);
+
+    currentTask = { word, alphabet, correctCode, encoded, options };
+    selectedOptionIndex = null;
+    renderDecodingTask();
+}
+
+// ========== ОТРИСОВКА ==========
+
+function renderDecodingTask() {
+    if (!currentTask) return;
+
+    document.getElementById('encodedMessage').textContent = currentTask.encoded;
+
+    const container = document.getElementById('codeOptions');
+    container.innerHTML = '';
+
+    currentTask.options.forEach((opt, i) => {
+        const div = document.createElement('div');
+        div.className = 'code-option';
+        div.dataset.index = i;
+        div.innerHTML = `
+            <div class="option-marker"></div>
+            <div>${formatCode(opt.codes)}</div>
+        `;
+        div.onclick = () => selectOption(i);
+        container.appendChild(div);
+    });
+
+    document.getElementById('decodedInput').value = '';
+    const result = document.getElementById('decodingResult');
+    result.className = 'result-text';
+    result.innerHTML = '';
+}
+
+function selectOption(index) {
+    selectedOptionIndex = index;
+    document.querySelectorAll('.code-option').forEach((el, i) => {
+        el.classList.toggle('selected', i === index);
+        el.classList.remove('correct', 'wrong');
+    });
+}
+
+// ========== ПРОВЕРКА ОТВЕТА ==========
+
+function checkDecodingAnswer() {
+    if (!currentTask) {
+        alert('Сначала нажмите НОВОЕ СЛОВО');
+        return;
+    }
+
+    if (selectedOptionIndex === null) {
+        showDecodingResult('warning', '⚠️ Выберите один из вариантов кода');
+        return;
+    }
+
+    // Приводим ответ к верхнему регистру, убираем пробелы
+    const userWord = document.getElementById('decodedInput').value
+        .trim()
+        .toUpperCase()
+        .replace(/\s+/g, '');
+
+    if (!userWord) {
+        showDecodingResult('warning', '⚠️ Введите расшифрованное слово');
+        return;
+    }
+
+    const selected = currentTask.options[selectedOptionIndex];
+    const optionsEls = document.querySelectorAll('.code-option');
+
+    // Неправильный код
+    if (!selected.isCorrect) {
+        optionsEls[selectedOptionIndex].classList.add('wrong');
+        showDecodingResult('error',
+            '❌ Этот код <strong>не позволяет однозначно декодировать</strong> сообщение. ' +
+            'Попробуйте другой вариант'
+        );
+        return;
+    }
+
+    // Код правильный — проверяем слово
+    optionsEls[selectedOptionIndex].classList.add('correct');
+
+    if (userWord === currentTask.word) {
+        const breakdown = currentTask.word.split('')
+            .map(l => `<code>${currentTask.correctCode[l]}</code> → ${l}`)
+            .join('&nbsp;&nbsp;|&nbsp;&nbsp;');
+
+        showDecodingResult('success',
+            `✅ <strong>Верно!</strong> Сообщение декодируется как <strong>${currentTask.word}</strong>.<br>` +
+            `<div style="margin-top:10px;">Разбор: ${breakdown}</div>`
+        );
+    } else {
+        showDecodingResult('warning',
+            `⚠️ Код выбран правильно, но слово расшифровано неверно.<br>` +
+            `Подсказка: первая буква — <strong>${currentTask.word[0]}</strong>`
+        );
+    }
+}
+
+function showDecodingResult(type, html) {
+    const result = document.getElementById('decodingResult');
+    result.className = 'result-text visible ' + type;
+    result.innerHTML = html;
+}
+
+// ========== ИНТЕРАКТИВ №2: Дерево кодов ==========
+
+let treeRoot = null;
+let treeTaskData = null;
+let selectedNode = null;
+let treeLettersPool = [];
+
+// Узел дерева с координатами (для отрисовки)
+function createTreeNode(letter = null) {
+    return { letter, left: null, right: null, x: 0, y: 0, depth: 0 };
+}
+
+// Собираем коды всех букв в дереве студента
+function collectTreeCodes(node, path = '') {
+    if (!node) return {};
+    if (!node.left && !node.right) {
+        return node.letter ? { [node.letter]: path } : {};
+    }
+    return {
+        ...collectTreeCodes(node.left, path + '0'),
+        ...collectTreeCodes(node.right, path + '1')
+    };
+}
+
+// Свободные коды (листья без букв)
+function findFreeTreeCodes(node, path = '') {
+    if (!node) return [];
+    if (!node.left && !node.right) {
+        return node.letter ? [] : [path];
+    }
+    return [
+        ...findFreeTreeCodes(node.left, path + '0'),
+        ...findFreeTreeCodes(node.right, path + '1')
+    ];
+}
+
+// Ищем родителя узла и сторону (left/right)
+function findParent(root, target) {
+    if (!root) return null;
+    if (root.left === target) return { parent: root, side: 'left' };
+    if (root.right === target) return { parent: root, side: 'right' };
+    return findParent(root.left, target) || findParent(root.right, target);
+}
+
+// Случайное дерево ровно с N листьями (глубина до 4)
+function buildRandomTree(leafCount) {
+    const root = createTreeNode();
+    let leaves = [root];
+
+    while (leaves.length < leafCount) {
+        const candidates = leaves.filter(n => n.depth < 4);
+        if (candidates.length === 0) break;
+
+        const node = candidates[Math.floor(Math.random() * candidates.length)];
+        node.left = createTreeNode();
+        node.right = createTreeNode();
+        node.left.depth = node.depth + 1;
+        node.right.depth = node.depth + 1;
+
+        const idx = leaves.indexOf(node);
+        leaves.splice(idx, 1, node.left, node.right);
+    }
+
+    return { root, leaves };
+}
+
+// Генерируем задание
+function generateTreeTask() {
+    const allLetters = ['А', 'Б', 'В', 'Г', 'Д', 'Е', 'Ж', 'И', 'К', 'Л'];
+
+    let task = null;
+    let attempts = 0;
+
+    while (attempts < 100) {
+        attempts++;
+
+        const { root, leaves } = buildRandomTree(6);
+
+        // Случайно выбираем 1-3 свободных листа
+        const freeCount = 1 + Math.floor(Math.random() * 3);
+        const shuffledLeaves = [...leaves].sort(() => Math.random() - 0.5);
+        const freeLeaves = shuffledLeaves.slice(0, freeCount);
+        const filledLeaves = shuffledLeaves.slice(freeCount);
+
+        // Хотя бы 3 буквы на дереве
+        if (filledLeaves.length < 3) continue;
+
+        // Раздаём буквы
+        const shuffledLetters = [...allLetters].sort(() => Math.random() - 0.5);
+        const letters = shuffledLetters.slice(0, filledLeaves.length);
+        const newLetter = shuffledLetters[filledLeaves.length];
+
+        filledLeaves.forEach((leaf, i) => {
+            leaf.letter = letters[i];
+        });
+
+        const codeMap = collectTreeCodes(root);
+        const freeCodes = findFreeTreeCodes(root);
+
+        // Правильный ответ — кратчайший, при равенстве — меньший
+        const sorted = [...freeCodes].sort((a, b) => {
+            if (a.length !== b.length) return a.length - b.length;
+            return parseInt(a, 2) - parseInt(b, 2);
+        });
+        const correctAnswer = sorted[0];
+
+        // Ответ не длиннее 3 бит
+        if (correctAnswer.length > 3) continue;
+
+        // Хотя бы одна буква на глубине ≥ 2
+        const hasDeepLetter = Object.values(codeMap).some(c => c.length >= 2);
+        if (!hasDeepLetter) continue;
+
+        task = { root, letters, newLetter, codeMap, freeCodes, correctAnswer };
+        break;
+    }
+
+    if (!task) return generateTreeTask();
+
+    treeTaskData = task;
+    treeLettersPool = [...task.letters, task.newLetter];
+
+    // Стартовое дерево студента: корень + два пустых листа
+    treeRoot = createTreeNode();
+    treeRoot.left = createTreeNode();
+    treeRoot.right = createTreeNode();
+    treeRoot.left.depth = 1;
+    treeRoot.right.depth = 1;
+
+    updateTreeLabel();
+    renderTree();
+    document.getElementById('treeCodeInput').value = '';
+    document.getElementById('treeResult').className = 'result-text';
+    hideNodePanel();
+}
+
+// Обновляем текст задания и подпись поля
+function updateTreeLabel() {
+    const codesStr = treeTaskData.letters
+        .map(l => `<strong>${l}</strong> = ${treeTaskData.codeMap[l]}`)
+        .join(',  ');
+
+    document.getElementById('treeTaskCondition').innerHTML = `
+        <p><strong>Даны коды:</strong> ${codesStr}</p>
+        <p>Найдите кратчайший код для буквы <strong>${treeTaskData.newLetter}</strong>.
+        Если вариантов несколько — выберите код с меньшим значением.</p>
+    `;
+
+    document.getElementById('treeInputLabel').innerHTML =
+        `Введите код для буквы <strong>${treeTaskData.newLetter}</strong>:`;
+}
+
+// Отрисовка дерева в SVG
+function renderTree() {
+    const svg = document.getElementById('treeSvg');
+    svg.innerHTML = '';
+    if (!treeRoot) return;
+
+    // Считаем координаты узлов
+    function calc(node, xMin, xMax, depth) {
+        if (!node) return;
+        node.x = (xMin + xMax) / 2;
+        node.y = 40 + depth * 90;
+        node.depth = depth;
+        calc(node.left, xMin, node.x - 5, depth + 1);
+        calc(node.right, node.x + 5, xMax, depth + 1);
+    }
+    calc(treeRoot, 50, 850, 0);
+
+    // Рисуем рёбра
+    function drawEdges(node) {
+        if (!node) return;
+        if (node.left) {
+            drawEdge(node, node.left, '0');
+            drawEdges(node.left);
+        }
+        if (node.right) {
+            drawEdge(node, node.right, '1');
+            drawEdges(node.right);
+        }
+    }
+    function drawEdge(from, to, label) {
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', from.x); line.setAttribute('y1', from.y);
+        line.setAttribute('x2', to.x);   line.setAttribute('y2', to.y);
+        line.setAttribute('class', 'tree-edge');
+        svg.appendChild(line);
+
+        const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        t.setAttribute('x', (from.x + to.x) / 2 + 8);
+        t.setAttribute('y', (from.y + to.y) / 2);
+        t.setAttribute('class', 'tree-edge-label');
+        t.textContent = label;
+        svg.appendChild(t);
+    }
+    drawEdges(treeRoot);
+
+    // Рисуем узлы
+    function drawNodes(node) {
+        if (!node) return;
+
+        const isLeaf = !node.left && !node.right;
+
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('cx', node.x);
+        circle.setAttribute('cy', node.y);
+        circle.setAttribute('r', 22);
+        circle.setAttribute('fill', node.letter ? '#3498db' : '#2c3e50');
+        if (isLeaf) {
+            circle.setAttribute('class', 'tree-node-clickable');
+        }
+        svg.appendChild(circle);
+
+        const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        text.setAttribute('x', node.x);
+        text.setAttribute('y', node.y + 5);
+        text.setAttribute('text-anchor', 'middle');
+        text.setAttribute('fill', 'white');
+        text.setAttribute('font-weight', 'bold');
+        text.setAttribute('font-size', '15');
+        text.textContent = node.letter || '•';
+        svg.appendChild(text);
+
+        // Клик только по листьям
+        if (isLeaf) {
+            circle.onclick = (e) => {
+                e.stopPropagation();
+                showNodePanel(node, e);
+            };
+        }
+
+        drawNodes(node.left);
+        drawNodes(node.right);
+    }
+    drawNodes(treeRoot);
+
+    // Клик по пустому месту — скрыть панель
+    svg.onclick = hideNodePanel;
+}
+
+// Панель действий у узла
+function showNodePanel(node, event) {
+    selectedNode = node;
+    const panel = document.getElementById('nodePanel');
+    const container = document.querySelector('.tree-container');
+    const rect = container.getBoundingClientRect();
+
+    // Свободные буквы (не размещённые на дереве)
+    const used = Object.keys(collectTreeCodes(treeRoot));
+    const freeLetters = treeLettersPool.filter(l => !used.includes(l));
+
+    // Разветвлять можно только если глубина < 4
+    const canSplit = node.depth < 4;
+
+    let html = '';
+    html += `<button class="panel-action" onclick="splitNode()" ${canSplit ? '' : 'disabled'}>Разветвить</button>`;
+    freeLetters.forEach(letter => {
+        if (letter !== node.letter) {
+            html += `<button class="panel-action letter-btn" onclick="setNodeLetter('${letter}')">${letter}</button>`;
+        }
+    });
+    html += `<button class="panel-action delete-btn" onclick="deleteNode()">Удалить</button>`;
+
+    panel.innerHTML = html;
+
+    // Показываем, чтобы узнать размеры
+    panel.classList.add('visible');
+
+    const panelHeight = panel.offsetHeight;
+    const panelWidth = panel.offsetWidth;
+    const containerHeight = container.offsetHeight;
+    const containerWidth = container.offsetWidth;
+
+    const clickX = event.clientX - rect.left;
+    const clickY = event.clientY - rect.top;
+
+    // По умолчанию — под узлом
+    let panelTop = clickY + 20;
+    // Если не влезает снизу — над узлом
+    if (panelTop + panelHeight > containerHeight) {
+        panelTop = clickY - panelHeight - 20;
+    }
+    // Но не выше верхнего края
+    if (panelTop < 10) panelTop = 10;
+
+    // По горизонтали
+    let panelLeft = clickX;
+    if (panelLeft + panelWidth > containerWidth - 10) {
+        panelLeft = containerWidth - panelWidth - 10;
+    }
+    if (panelLeft < 10) panelLeft = 10;
+
+    panel.style.left = panelLeft + 'px';
+    panel.style.top = panelTop + 'px';
+}
+
+function hideNodePanel() {
+    document.getElementById('nodePanel').classList.remove('visible');
+    selectedNode = null;
+}
+
+// ----- Действия с узлом -----
+
+function splitNode() {
+    if (!selectedNode) return;
+    const node = selectedNode;
+    hideNodePanel();
+    node.letter = null;
+    node.left = createTreeNode();
+    node.right = createTreeNode();
+    node.left.depth = node.depth + 1;
+    node.right.depth = node.depth + 1;
+    renderTree();
+}
+
+function setNodeLetter(letter) {
+    if (!selectedNode) return;
+    const node = selectedNode;
+    hideNodePanel();
+    node.letter = letter;
+    node.left = null;
+    node.right = null;
+    renderTree();
+}
+
+function deleteNode() {
+    if (!selectedNode) return;
+    const node = selectedNode;
+    hideNodePanel();
+
+    // Если на узле есть буква — просто убираем её
+    if (node.letter) {
+        node.letter = null;
+        renderTree();
+        return;
+    }
+
+    // Если узел пустой — удаляем его у родителя
+    const info = findParent(treeRoot, node);
+    if (!info) {
+        // Корень — удалять нельзя
+        renderTree();
+        return;
+    }
+    if (info.side === 'left') info.parent.left = null;
+    else info.parent.right = null;
+    renderTree();
+}
+
+// ----- Проверка ответа -----
+
+function checkTreeAnswer() {
+    if (!treeTaskData) return;
+
+    const studentCodes = collectTreeCodes(treeRoot);
+    const userCode = document.getElementById('treeCodeInput').value
+        .trim()
+        .replace(/\s+/g, '');
+
+    // 1. Все заданные буквы размещены?
+    for (const letter of treeTaskData.letters) {
+        if (!studentCodes[letter]) {
+            return showTreeResult('error', `❌ Буква <strong>${letter}</strong> не размещена`);
+        }
+        if (studentCodes[letter] !== treeTaskData.codeMap[letter]) {
+            return showTreeResult('error', `❌ Буква <strong>${letter}</strong> стоит не на своём месте`);
+        }
+    }
+
+    // 2. Новая буква размещена?
+    if (!studentCodes[treeTaskData.newLetter]) {
+        return showTreeResult('error', `❌ Буква <strong>${treeTaskData.newLetter}</strong> не размещена`);
+    }
+    if (studentCodes[treeTaskData.newLetter] !== treeTaskData.correctAnswer) {
+        return showTreeResult('error',
+            `❌ Буква <strong>${treeTaskData.newLetter}</strong> стоит не на своём месте. ` +
+            `Кратчайший код — <code>${treeTaskData.correctAnswer}</code>`
+        );
+    }
+
+    // 3. Код введён?
+    if (!userCode) {
+        return showTreeResult('warning', '⚠️ Введите код для новой буквы');
+    }
+
+    // 4. Код верный?
+    if (userCode !== treeTaskData.correctAnswer) {
+        return showTreeResult('error',
+            `❌ Код введён неверно. Посмотрите на дерево: буква ` +
+            `<strong>${treeTaskData.newLetter}</strong> стоит на узле с кодом ` +
+            `<code>${treeTaskData.correctAnswer}</code>`
+        );
+    }
+
+    showTreeResult('success',
+        `✅ <strong>Верно!</strong> Кратчайший код для буквы ` +
+        `<strong>${treeTaskData.newLetter}</strong> — <code>${treeTaskData.correctAnswer}</code>`
+    );
+}
+
+function showTreeResult(type, html) {
+    const result = document.getElementById('treeResult');
+    result.className = 'result-text visible ' + type;
+    result.innerHTML = html;
+}
+
+// ========== ВКЛАДКА 2: Кодирование текста ==========
+// ========== ИНТЕРАКТИВ №1: Маджонг ==========
+
+// Степени двоек (10 пар)
+const MAHJONG_POWERS = [
+    { a: '2¹', b: '2' },
+    { a: '2²', b: '4' },
+    { a: '2³', b: '8' },
+    { a: '2⁴', b: '16' },
+    { a: '2⁵', b: '32' },
+    { a: '2⁶', b: '64' },
+    { a: '2⁷', b: '128' },
+    { a: '2⁸', b: '256' },
+    { a: '2⁹', b: '512' },
+    { a: '2¹⁰', b: '1024' }
+];
+
+// Переводы единиц информации (10 пар)
+const MAHJONG_UNITS = [
+    { a: '1 байт', b: '8 бит' },
+    { a: '1 Кбайт', b: '1024 байт' },
+    { a: '1 Мбайт', b: '1024 Кбайт' },
+    { a: '1 Гбайт', b: '1024 Мбайт' },
+    { a: '2 байта', b: '16 бит' },
+    { a: '4 байта', b: '32 бита' },
+    { a: '2 Мбайт', b: '2048 Кбайт' },
+    { a: '1 Кбайт', b: '2¹³ бит' },
+    { a: '1 Мбайт', b: '2²³ бит' },
+    { a: '1 Гбайт', b: '2³³ бит' }
+];
+
+// На поле 4×4 — 8 пар: 4 степени + 4 перевода
+const MAHJONG_POWERS_COUNT = 4;
+const MAHJONG_UNITS_COUNT = 4;
+
+let mahjongState = {
+    tiles: [],          // массив фишек
+    selected: [],       // индексы выбранных фишек (максимум 2)
+    foundPairs: 0,      // сколько пар найдено
+    totalPairs: 8,      // всего пар на поле
+    timerInterval: null,
+    startTime: 0,
+    isRunning: false,
+    lock: false         // блокировка кликов во время анимации
+};
+
+// Старт новой игры
+function startMahjongGame() {
+    // Сбрасываем состояние
+    clearInterval(mahjongState.timerInterval);
+    mahjongState = {
+        tiles: [],
+        selected: [],
+        foundPairs: 0,
+        totalPairs: MAHJONG_POWERS_COUNT + MAHJONG_UNITS_COUNT,
+        timerInterval: null,
+        startTime: 0,
+        isRunning: false,
+        lock: false
+    };
+
+    // Обновляем счётчик
+    document.getElementById('mahjongFound').textContent = '0';
+    document.getElementById('mahjongTotal').textContent = mahjongState.totalPairs;
+    document.getElementById('mahjongTime').textContent = '00:00';
+    document.getElementById('mahjongResult').className = 'result-text';
+    document.getElementById('mahjongResult').innerHTML = '';
+    document.getElementById('mahjongGrid').classList.remove('collapsed');
+
+    // 4 случайные степени двоек
+    const shuffledPowers = [...MAHJONG_POWERS].sort(() => Math.random() - 0.5);
+    const selectedPowers = shuffledPowers.slice(0, MAHJONG_POWERS_COUNT);
+
+    // 4 случайных перевода, без дубликатов по левой части
+    const shuffledUnits = [...MAHJONG_UNITS].sort(() => Math.random() - 0.5);
+    const selectedUnits = [];
+    const usedLeftParts = new Set();
+
+    for (const pair of shuffledUnits) {
+        if (selectedUnits.length >= MAHJONG_UNITS_COUNT) break;
+        if (usedLeftParts.has(pair.a)) continue;   // пропускаем дубликат
+        selectedUnits.push(pair);
+        usedLeftParts.add(pair.a);
+    }
+
+    // Собираем выбранные пары
+    const selectedPairs = [...selectedPowers, ...selectedUnits];
+
+    // Собираем фишки (по 2 на пару)
+    mahjongState.tiles = [];
+    selectedPairs.forEach((pair, pairId) => {
+        mahjongState.tiles.push({ text: pair.a, pairId, matched: false });
+        mahjongState.tiles.push({ text: pair.b, pairId, matched: false });
+    });
+
+    // Перемешиваем фишки
+    mahjongState.tiles.sort(() => Math.random() - 0.5);
+
+    renderMahjongGrid();
+    updateMahjongBest();
+}
+
+// Отрисовка поля
+function renderMahjongGrid() {
+    const grid = document.getElementById('mahjongGrid');
+    grid.innerHTML = '';
+
+    mahjongState.tiles.forEach((tile, index) => {
+        const div = document.createElement('div');
+        div.className = 'mahjong-tile';
+        if (tile.matched) div.classList.add('hidden');
+        div.textContent = tile.text;
+        div.dataset.index = index;
+        div.onclick = () => clickMahjongTile(index);
+        grid.appendChild(div);
+    });
+}
+
+// Клик по фишке
+function clickMahjongTile(index) {
+    // Блокировка во время анимации
+    if (mahjongState.lock) return;
+
+    const tile = mahjongState.tiles[index];
+    if (tile.matched) return;
+
+    // Если кликнули по уже выбранной — снимаем выделение
+    const selectedIdx = mahjongState.selected.indexOf(index);
+    if (selectedIdx !== -1) {
+        mahjongState.selected.splice(selectedIdx, 1);
+        document.querySelector(`.mahjong-tile[data-index="${index}"]`).classList.remove('selected');
+        return;
+    }
+
+    // Если уже 2 выбраны — игнор (защита от третьего клика)
+    if (mahjongState.selected.length >= 2) return;
+
+    // Запускаем таймер при первом клике
+    if (!mahjongState.isRunning) {
+        startMahjongTimer();
+    }
+
+    // Добавляем в выбранные
+    mahjongState.selected.push(index);
+    document.querySelector(`.mahjong-tile[data-index="${index}"]`).classList.add('selected');
+
+    // Если выбрано 2 — проверяем
+    if (mahjongState.selected.length === 2) {
+        checkMahjongPair();
+    }
+}
+
+// Проверка пары
+function checkMahjongPair() {
+    const [i1, i2] = mahjongState.selected;
+    const t1 = mahjongState.tiles[i1];
+    const t2 = mahjongState.tiles[i2];
+
+    const el1 = document.querySelector(`.mahjong-tile[data-index="${i1}"]`);
+    const el2 = document.querySelector(`.mahjong-tile[data-index="${i2}"]`);
+
+    mahjongState.lock = true;
+
+    if (t1.pairId === t2.pairId) {
+        // Совпали
+        el1.classList.add('correct');
+        el2.classList.add('correct');
+
+        setTimeout(() => {
+            t1.matched = true;
+            t2.matched = true;
+            el1.classList.add('hidden');
+            el2.classList.add('hidden');
+            el1.classList.remove('correct', 'selected');
+            el2.classList.remove('correct', 'selected');
+
+            mahjongState.foundPairs++;
+            document.getElementById('mahjongFound').textContent = mahjongState.foundPairs;
+
+            mahjongState.selected = [];
+            mahjongState.lock = false;
+
+            // Победа?
+            if (mahjongState.foundPairs === mahjongState.totalPairs) {
+                finishMahjongGame();
+            }
+        }, 400);
+    } else {
+        // Не совпали
+        el1.classList.add('wrong');
+        el2.classList.add('wrong');
+
+        setTimeout(() => {
+            el1.classList.remove('wrong', 'selected');
+            el2.classList.remove('wrong', 'selected');
+            mahjongState.selected = [];
+            mahjongState.lock = false;
+        }, 600);
+    }
+}
+
+// Таймер
+function startMahjongTimer() {
+    mahjongState.isRunning = true;
+    mahjongState.startTime = Date.now();
+
+    mahjongState.timerInterval = setInterval(() => {
+        const elapsed = Math.floor((Date.now() - mahjongState.startTime) / 1000);
+        document.getElementById('mahjongTime').textContent = formatMahjongTime(elapsed);
+    }, 1000);
+}
+
+function formatMahjongTime(seconds) {
+    const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+    const s = (seconds % 60).toString().padStart(2, '0');
+    return `${m}:${s}`;
+}
+
+// Победа
+function finishMahjongGame() {
+    clearInterval(mahjongState.timerInterval);
+    mahjongState.isRunning = false;
+
+    const elapsed = Math.floor((Date.now() - mahjongState.startTime) / 1000);
+
+    // Сохраняем лучшее время
+    const best = localStorage.getItem('mahjongBest');
+    if (!best || elapsed < parseInt(best)) {
+        localStorage.setItem('mahjongBest', elapsed);
+    }
+    updateMahjongBest();
+
+    const result = document.getElementById('mahjongResult');
+    result.className = 'result-text visible success';
+    result.innerHTML = `🎉 <strong>Отлично!</strong> Твоё время: <strong>${formatMahjongTime(elapsed)}</strong>`;
+    document.getElementById('mahjongGrid').classList.add('collapsed');
+}
+
+// Показать лучшее время
+function updateMahjongBest() {
+    const best = localStorage.getItem('mahjongBest');
+    const el = document.getElementById('mahjongBest');
+    if (best) {
+        el.textContent = formatMahjongTime(parseInt(best));
+    } else {
+        el.textContent = '—';
+    }
+}
+
+// ========== ИНТЕРАКТИВ №2: Задача №11 ЕГЭ ==========
+let passwordTaskData = null;
+let passwordAttempts = 0;
+
+// Генерация задачи
+function generatePasswordTask() {
+    let task = null;
+
+    // Пробуем сгенерировать корректные параметры
+    for (let attempt = 0; attempt < 100; attempt++) {
+        const K = 5 + Math.floor(Math.random() * 16);       // 5..20
+        const M = 2 + Math.floor(Math.random() * 1023);     // 2..1024
+        const N = 10 + Math.floor(Math.random() * 191);     // 10..200
+
+        // Находим i = ⌈log₂M⌉
+        let i = 1;
+        while (Math.pow(2, i) < M) i++;
+
+        // Объём одного пароля в битах
+        const bitsPerPassword = K * i;
+        // Перевод в байты (вверх)
+        const bytesPerPassword = Math.ceil(bitsPerPassword / 8);
+        // Всего байт
+        const totalBytes = bytesPerPassword * N;
+
+        // Берём задачу, только если ответ — адекватное число
+        if (totalBytes > 0 && totalBytes < 100000) {
+            task = { K, M, N, i, bitsPerPassword, bytesPerPassword, totalBytes };
+            break;
+        }
+    }
+
+    if (!task) return generatePasswordTask();
+
+    passwordTaskData = task;
+    passwordAttempts = 0;
+
+    // Текст задачи
+    document.getElementById('passwordTaskText').innerHTML = `
+        <p>При регистрации в компьютерной системе каждому пользователю
+        выдаётся пароль, состоящий из <strong>${task.K}</strong> символов
+        и содержащий только символы из <strong>${task.M}</strong>-символьного набора.</p>
+        <p>В базе данных для хранения каждого пароля отведено <strong>одинаковое
+        минимально возможное целое число байт</strong>. При этом используют
+        посимвольное кодирование паролей, все символы кодируют одинаковым
+        минимально возможным количеством бит.</p>
+        <p>Сколько байт нужно для хранения <strong>${task.N}</strong> паролей?</p>
+    `;
+
+    // Сброс поля и результата
+    const input = document.getElementById('passwordAnswer');
+    input.value = '';
+    input.disabled = false;
+
+    const btn = document.getElementById('passwordCheckBtn');
+    btn.disabled = false;
+
+    const result = document.getElementById('passwordResult');
+    result.className = 'result-text';
+    result.innerHTML = '';
+
+    updatePasswordAttempts();
+}
+
+// Обновляем счётчик попыток
+function updatePasswordAttempts() {
+    const el = document.getElementById('passwordAttempts');
+    el.textContent = `Попытка: ${passwordAttempts + 1} из 2`;
+    el.className = 'attempt-counter';
+}
+
+// Проверка ответа
+function checkPasswordAnswer() {
+    if (!passwordTaskData) return;
+
+    const userAnswer = parseInt(document.getElementById('passwordAnswer').value);
+
+    if (isNaN(userAnswer)) {
+        showPasswordResult('warning', '⚠️ Введите число');
+        return;
+    }
+
+    // Правильный ответ?
+    if (userAnswer === passwordTaskData.totalBytes) {
+        showPasswordResult('success', '✅ Верно!');
+        document.getElementById('passwordAnswer').disabled = true;
+        document.getElementById('passwordCheckBtn').disabled = true;
+        return;
+    }
+
+    // Неверный ответ
+    passwordAttempts++;
+
+    if (passwordAttempts >= 2) {
+        // Вторая неудача — показываем решение
+        showPasswordResult('error', '❌ Неверно!<br><br>' + buildPasswordSolution());
+        document.getElementById('passwordAnswer').disabled = true;
+        document.getElementById('passwordCheckBtn').disabled = true;
+
+        const attemptsEl = document.getElementById('passwordAttempts');
+        attemptsEl.textContent = 'Попытки исчерпаны. Нажмите «НОВАЯ ЗАДАЧА»';
+        attemptsEl.className = 'attempt-counter exhausted';
+    } else {
+        // Первая неудача
+        showPasswordResult('error', '❌ Неверно! Попробуй ещё');
+        updatePasswordAttempts();
+    }
+}
+
+// Собираем пошаговое решение
+function buildPasswordSolution() {
+    const t = passwordTaskData;
+
+    return `
+        <strong>📝 Решение:</strong><br><br>
+        1. Вес одного символа: <code>i = ⌈log₂${t.M}⌉ = ${t.i} бит</code><br>
+        2. Объём одного пароля: <code>${t.K} × ${t.i} = ${t.bitsPerPassword} бит</code><br>
+        3. Перевод в байты (округление вверх): <code>⌈${t.bitsPerPassword} / 8⌉ = ${t.bytesPerPassword} байт</code><br>
+        4. Для ${t.N} паролей: <code>${t.bytesPerPassword} × ${t.N} = ${t.totalBytes} байт</code><br><br>
+        <strong>Ответ: ${t.totalBytes} байт</strong>
+    `;
+}
+
+function showPasswordResult(type, html) {
+    const result = document.getElementById('passwordResult');
+    result.className = 'result-text visible ' + type;
+    result.innerHTML = html;
+}
+
+
+// ========== ИНИЦИАЛИЗАЦИЯ ==========
+
+document.addEventListener('DOMContentLoaded', () => {
+    // Открываем первый блок в каждой вкладке
+    document.querySelectorAll('.tab-content').forEach(tab => {
+        const firstItem = tab.querySelector('.accordion-item');
+        if (firstItem) firstItem.classList.add('open');
+    });
+
+    // Переключение вкладок
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+
+            btn.classList.add('active');
+            document.getElementById(btn.dataset.tab).classList.add('active');
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    });
+
+    // Первые задания
+    generateDecodingTask();
+    generateTreeTask();
+    startMahjongGame();
+    generatePasswordTask();
+});

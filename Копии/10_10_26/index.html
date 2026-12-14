@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Интерактивный тренажер: Кодирование информации</title>
+    <link rel="stylesheet" href="main.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-laptop-code"></i> Интерактивный тренажер: Кодирование информации</h1>
+        </header>
+
+        <nav class="tabs">
+            <button class="tab-btn active" data-tab="tab1">Виды кодирования</button>
+            <button class="tab-btn" data-tab="tab2">Кодирование текста</button>
+            <button class="tab-btn" data-tab="tab3">Кодирование изображений</button>
+            <button class="tab-btn" data-tab="tab4">Кодирование звука</button>
+            <button class="tab-btn" data-tab="tab5">Кодирование чисел</button>
+            <button class="tab-btn" data-tab="tab6">Сжатие информации</button>
+        </nav>
+
+        <main>
+            <!-- ==================== ВКЛАДКА 1: Виды кодирования ==================== -->
+            <section id="tab1" class="tab-content active">
+                <h2><i class="fas fa-list-ol"></i> Виды кодирования</h2>
+
+                <!-- ========== ТЕОРИЯ ========== -->
+                <div class="section-block">
+                    <h3 class="section-title"><i class="fas fa-book-open"></i> Теория</h3>
+
+                    <div class="accordion">
+                        <!-- Блок 1 -->
+                        <div class="accordion-item">
+                            <button class="accordion-header" onclick="toggleAccordion(this)">
+                                <i class="fas fa-info-circle"></i>
+                                <span>Что такое кодирование</span>
+                                <i class="fas fa-chevron-down accordion-arrow"></i>
+                            </button>
+                            <div class="accordion-body">
+                                <div class="theory-columns">
+                                    <div class="theory-text">
+                                        <p><strong>Код</strong> — система условных обозначений для представления информации.</p>
+                                        <p><strong>Кодирование</strong> — процесс преобразования информации в код.</p>
+                                        <p><strong>Декодирование</strong> — обратный процесс, восстановление исходной информации по коду.</p>
+                                        <p>Один и тот же объект можно закодировать <strong>разными способами</strong>. Букву «А» можно записать как <code>01000001</code> (в ASCII), как <code>· —</code> (в Морзе) или как <code>U+0410</code> (в Unicode). Выбор кода зависит от задачи.</p>
+                                        <p>Код работает только тогда, когда отправитель и получатель используют <strong>одну и ту же кодовую таблицу</strong>.</p>
+                                    </div>
+                                    <div class="theory-visual">
+                                        <div class="code-examples">
+                                            <div class="code-example">
+                                                <div class="code-example-title">
+                                                    <i class="fas fa-satellite-dish"></i>
+                                                    <span>Азбука Морзе</span>
+                                                </div>
+                                                <div class="code-example-content">
+                                                    А · — &nbsp;&nbsp; Б — · · · &nbsp;&nbsp; В · — —
+                                                </div>
+                                            </div>
+                                            <div class="code-example">
+                                                <div class="code-example-title">
+                                                    <i class="fas fa-barcode"></i>
+                                                    <span>Штрих-код</span>
+                                                </div>
+                                                <div class="code-example-content">
+                                                    || ||| | |||| | ||| ||| |
+                                                </div>
+                                            </div>
+                                            <div class="code-example">
+                                                <div class="code-example-title">
+                                                    <i class="fas fa-music"></i>
+                                                    <span>Нотная запись</span>
+                                                </div>
+                                                <div class="code-example-content">
+                                                    ♪ ♫ ♩ ♬ → мелодия
+                                                </div>
+                                            </div>
+                                            <div class="code-example">
+                                                <div class="code-example-title">
+                                                    <i class="fas fa-font"></i>
+                                                    <span>Unicode</span>
+                                                </div>
+                                                <div class="code-example-content">
+                                                    А → U+0410 &nbsp;&nbsp; Я → U+042F
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Блок 2 -->
+                        <div class="accordion-item">
+                            <button class="accordion-header" onclick="toggleAccordion(this)">
+                                <i class="fas fa-table"></i>
+                                <span>Классификация кодов</span>
+                                <i class="fas fa-chevron-down accordion-arrow"></i>
+                            </button>
+                            <div class="accordion-body">
+                                <div class="theory-columns">
+                                    <div class="theory-text">
+                                        <p class="subtopic-title">По длине кодовых слов</p>
+                                        <p>Если все кодовые слова <strong>одинаковой длины</strong> — код <strong>равномерный</strong>.</p>
+                                        <p>Если длина <strong>разная</strong> — код <strong>неравномерный</strong>.</p>
+                                    </div>
+                                    <div class="theory-visual">
+                                        <div class="compare-grid">
+                                            <div class="compare-item">
+                                                <div class="compare-title">Равномерный</div>
+                                                <div class="compare-content">
+                                                    А=00, Б=01, В=10<br>
+                                                    <span class="hint">(все по 2 бита)</span>
+                                                </div>
+                                            </div>
+                                            <div class="compare-item">
+                                                <div class="compare-title">Неравномерный</div>
+                                                <div class="compare-content">
+                                                    А=0, Б=10, В=110<br>
+                                                    <span class="hint">(разная длина)</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="theory-columns">
+                                    <div class="theory-text">
+                                        <p class="subtopic-title">По однозначности декодирования</p>
+                                        <p>Если сообщение можно прочитать <strong>единственным способом</strong> — код <strong>однозначный</strong>.</p>
+                                        <p>Если способов <strong>несколько</strong> — код <strong>неоднозначный</strong>.</p>
+                                    </div>
+                                    <div class="theory-visual">
+                                        <div class="compare-grid">
+                                            <div class="compare-item">
+                                                <div class="compare-title">Однозначный</div>
+                                                <div class="compare-content">
+                                                    {0, 10, 11}<br>
+                                                    А=0, Б=10, В=11<br><br>
+                                                    011 → А+В<br>
+                                                    <span class="hint">(только один вариант)</span>
+                                                </div>
+                                            </div>
+                                            <div class="compare-item">
+                                                <div class="compare-title">Неоднозначный</div>
+                                                <div class="compare-content">
+                                                    {0, 01, 10}<br>
+                                                    А=0, Б=01, В=10<br><br>
+                                                    010 → Б+А или А+В<br>
+                                                    <span class="hint">(два варианта — проблема!)</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Блок 3 -->
+                        <div class="accordion-item">
+                            <button class="accordion-header" onclick="toggleAccordion(this)">
+                                <i class="fas fa-check-double"></i>
+                                <span>Условие Фано</span>
+                                <i class="fas fa-chevron-down accordion-arrow"></i>
+                            </button>
+                            <div class="accordion-body">
+                                <div class="theory-columns">
+                                    <div class="theory-text">
+                                        <p>Чтобы неравномерный код был <strong>однозначным</strong>, используют условие Фано.</p>
+                                        <p><strong>Прямое условие:</strong> ни одно кодовое слово не является началом (префиксом) другого.</p>
+                                        <p><strong>Обратное условие:</strong> ни одно кодовое слово не является концом (суффиксом) другого.</p>
+                                        <p>Если выполнено <strong>хотя бы одно</strong> из условий — код однозначный.</p>
+                                    </div>
+                                    <div class="theory-visual">
+                                        <div class="compare-grid">
+                                            <div class="compare-item">
+                                                <div class="compare-title">Условие выполнено</div>
+                                                <div class="compare-content">
+                                                    {01, 10, 11}<br><br>
+                                                    01 не начало 10 и 11<br>
+                                                    10 не начало 01 и 11<br>
+                                                    11 не начало 01 и 10<br><br>
+                                                    <span class="hint">Код однозначный ✅</span>
+                                                </div>
+                                            </div>
+                                            <div class="compare-item">
+                                                <div class="compare-title">Условие нарушено</div>
+                                                <div class="compare-content">
+                                                    {0, 01, 10}<br><br>
+                                                    0 — начало 01<br>
+                                                    0 — конец 10<br><br>
+                                                    <span class="hint">Код неоднозначный ❌</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Блок 4 -->
+                        <div class="accordion-item">
+                            <button class="accordion-header" onclick="toggleAccordion(this)">
+                                <i class="fas fa-tree"></i>
+                                <span>Дерево кодов</span>
+                                <i class="fas fa-chevron-down accordion-arrow"></i>
+                            </button>
+                            <div class="accordion-body">
+                                <div class="theory-columns">
+                                    <div class="theory-text">
+                                        <p><strong>Дерево кодов</strong> — наглядный способ проверки условия Фано.</p>
+                                        <p>Правила:</p>
+                                        <ul>
+                                            <li>корень — начало;</li>
+                                            <li>левое ребро означает 0, правое — 1;</li>
+                                            <li>листья (конечные узлы) — буквы;</li>
+                                            <li>путь от корня до листа — код буквы.</li>
+                                        </ul>
+                                        <p>Главное правило: буква может стоять <strong>только на листе</strong>. Если буква стоит на внутреннем узле — её код является началом чужого кода.</p>
+                                    </div>
+                                    <div class="theory-visual">
+                                        <div class="compare-grid">
+                                            <div class="compare-item">
+                                                <div class="compare-title">Правильно</div>
+                                                <div class="compare-content" style="display:flex; justify-content:center;">
+                                                    <svg viewBox="0 0 300 240" xmlns="http://www.w3.org/2000/svg" style="max-width: 300px; width: 100%;">
+                                                        <line x1="150" y1="40" x2="70" y2="110" stroke="#7f8c8d" stroke-width="2"/>
+                                                        <line x1="150" y1="40" x2="230" y2="110" stroke="#7f8c8d" stroke-width="2"/>
+                                                        <line x1="230" y1="110" x2="190" y2="180" stroke="#7f8c8d" stroke-width="2"/>
+                                                        <line x1="230" y1="110" x2="270" y2="180" stroke="#7f8c8d" stroke-width="2"/>
+
+                                                        <text x="95" y="70" fill="#3498db" font-weight="bold" font-size="14">0</text>
+                                                        <text x="200" y="70" fill="#3498db" font-weight="bold" font-size="14">1</text>
+                                                        <text x="200" y="140" fill="#3498db" font-weight="bold" font-size="14">0</text>
+                                                        <text x="255" y="140" fill="#3498db" font-weight="bold" font-size="14">1</text>
+
+                                                        <circle cx="150" cy="40" r="14" fill="#2c3e50"/>
+                                                        <text x="150" y="45" fill="white" text-anchor="middle" font-size="12">•</text>
+
+                                                        <circle cx="230" cy="110" r="14" fill="#2c3e50"/>
+                                                        <text x="230" y="115" fill="white" text-anchor="middle" font-size="12">•</text>
+
+                                                        <circle cx="70" cy="110" r="16" fill="#3498db"/>
+                                                        <text x="70" y="116" fill="white" text-anchor="middle" font-weight="bold" font-size="14">А</text>
+
+                                                        <circle cx="190" cy="180" r="16" fill="#3498db"/>
+                                                        <text x="190" y="186" fill="white" text-anchor="middle" font-weight="bold" font-size="14">Б</text>
+
+                                                        <circle cx="270" cy="180" r="16" fill="#3498db"/>
+                                                        <text x="270" y="186" fill="white" text-anchor="middle" font-weight="bold" font-size="14">В</text>
+
+                                                        <text x="150" y="225" fill="#27ae60" text-anchor="middle" font-weight="bold" font-size="12">Все буквы — в листьях ✅</text>
+                                                    </svg>
+                                                </div>
+                                            </div>
+                                            <div class="compare-item">
+                                                <div class="compare-title">Неправильно</div>
+                                                <div class="compare-content" style="display:flex; justify-content:center;">
+                                                    <svg viewBox="0 0 300 240" xmlns="http://www.w3.org/2000/svg" style="max-width: 300px; width: 100%;">
+                                                        <line x1="150" y1="40" x2="70" y2="110" stroke="#7f8c8d" stroke-width="2"/>
+                                                        <line x1="70" y1="110" x2="150" y2="180" stroke="#e74c3c" stroke-width="2" stroke-dasharray="5,3"/>
+
+                                                        <text x="95" y="80" fill="#3498db" font-weight="bold" font-size="14">0</text>
+                                                        <text x="115" y="150" fill="#e74c3c" font-weight="bold" font-size="14">1</text>
+
+                                                        <circle cx="150" cy="40" r="14" fill="#2c3e50"/>
+                                                        <text x="150" y="45" fill="white" text-anchor="middle" font-size="12">•</text>
+
+                                                        <circle cx="70" cy="110" r="18" fill="#e74c3c"/>
+                                                        <text x="70" y="116" fill="white" text-anchor="middle" font-weight="bold" font-size="14">А</text>
+
+                                                        <circle cx="150" cy="180" r="16" fill="#e74c3c"/>
+                                                        <text x="150" y="186" fill="white" text-anchor="middle" font-weight="bold" font-size="14">Б</text>
+
+                                                        <text x="150" y="225" fill="#e74c3c" text-anchor="middle" font-weight="bold" font-size="12">А — на внутреннем узле ❌</text>
+                                                    </svg>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========== ПРАКТИКА ========== -->
+                <div class="section-block">
+                    <h3 class="section-title"><i class="fas fa-gamepad"></i> Практика</h3>
+
+                    <!-- Интерактив №1 -->
+                    <div class="practice-card">
+                        <div class="practice-header">
+                            <h3>1. Однозначное декодирование</h3>
+                        </div>
+
+                        <!-- Закодированное сообщение -->
+                        <div class="task-block">
+                            <div class="task-label">Закодированное сообщение:</div>
+                            <div class="encoded-message" id="encodedMessage">—</div>
+                        </div>
+
+                        <!-- Варианты кода -->
+                        <div class="task-block">
+                            <div class="task-label">Выберите вариант, обеспечивающий однозначное декодирование. В наборе есть лишние буквы.</div>
+                            <div class="code-options" id="codeOptions"></div>
+                        </div>
+
+                        <!-- Ввод слова -->
+                        <div class="task-block">
+                            <div class="task-label">Введите расшифрованное слово (5 букв)</div>
+                            <input type="text" id="decodedInput" class="input-field" placeholder="Введите слово">
+                        </div>
+
+                        <!-- Кнопки -->
+                        <div class="input-row">
+                            <button class="btn btn-fixed" onclick="checkDecodingAnswer()">ПРОВЕРИТЬ</button>
+                            <button class="btn btn-fixed" onclick="generateDecodingTask()">НОВОЕ СЛОВО</button>                            
+                        </div>
+
+                        <!-- Пояснение -->
+                        <div class="result-text" id="decodingResult"></div>
+                    </div>
+
+                    <!-- Интерактив №2 -->
+                    <div class="practice-card">
+                        <div class="practice-header">
+                            <h3>2. Дерево кодов</h3>
+                        </div>
+                        <div class="instruction">
+                            <p>Постройте дерево кодов, разместите буквы и найдите кратчайший код для новой буквы.</p>
+                        </div>
+                        <div class="practice-placeholder">
+                            <p><em>интерактив №2</em></p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Остальные вкладки — заглушки -->
+            <section id="tab2" class="tab-content">
+                <h2>Кодирование текста</h2>
+                <p>В разработке...</p>
+            </section>
+            <section id="tab3" class="tab-content">
+                <h2>Кодирование изображений</h2>
+                <p>В разработке...</p>
+            </section>
+            <section id="tab4" class="tab-content">
+                <h2>Кодирование звука</h2>
+                <p>В разработке...</p>
+            </section>
+            <section id="tab5" class="tab-content">
+                <h2>Кодирование чисел</h2>
+                <p>В разработке...</p>
+            </section>
+            <section id="tab6" class="tab-content">
+                <h2>Сжатие информации</h2>
+                <p>В разработке...</p>
+            </section>
+        </main>
+
+        <footer>
+            <p>© НИУ «МЭИ», Институт дистанционного и дополнительного образования</p>
+        </footer>
+    </div>
+
+    <script src="script.js" defer></script>
+</body>
+</html>

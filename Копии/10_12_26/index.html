@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Интерактивный тренажер: Кодирование информации</title>
+    <link rel="stylesheet" href="main.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-laptop-code"></i> Интерактивный тренажер: Кодирование информации</h1>
+        </header>
+
+        <nav class="tabs">
+            <button class="tab-btn active" data-tab="tab1">Виды кодирования</button>
+            <button class="tab-btn" data-tab="tab2">Кодирование текста</button>
+            <button class="tab-btn" data-tab="tab3">Кодирование изображений</button>
+            <button class="tab-btn" data-tab="tab4">Кодирование звука</button>
+            <button class="tab-btn" data-tab="tab5">Кодирование чисел</button>
+            <button class="tab-btn" data-tab="tab6">Сжатие информации</button>
+        </nav>
+
+        <main>
+            <!-- ==================== ВКЛАДКА 1: Виды кодирования ==================== -->
+            <section id="tab1" class="tab-content active">
+                <h2><i class="fas fa-list-ol"></i> Виды кодирования</h2>
+
+                <!-- ========== ТЕОРИЯ ========== -->
+                <div class="section-block">
+                    <h3 class="section-title"><i class="fas fa-book-open"></i> Теория</h3>
+
+                    <div class="accordion">
+                        <!-- Блок 1 -->
+                        <div class="accordion-item">
+                            <button class="accordion-header" onclick="toggleAccordion(this)">
+                                <i class="fas fa-info-circle"></i>
+                                <span>Что такое кодирование</span>
+                                <i class="fas fa-chevron-down accordion-arrow"></i>
+                            </button>
+                            <div class="accordion-body">
+                                <div class="theory-columns">
+                                    <div class="theory-text">
+                                        <p><strong>Код</strong> — система условных обозначений для представления информации.</p>
+                                        <p><strong>Кодирование</strong> — процесс преобразования информации в код.</p>
+                                        <p><strong>Декодирование</strong> — обратный процесс, восстановление исходной информации по коду.</p>
+                                        <p>Один и тот же объект можно закодировать <strong>разными способами</strong>. Букву «А» можно записать как <code>01000001</code> (в ASCII), как <code>· —</code> (в Морзе) или как <code>U+0410</code> (в Unicode). Выбор кода зависит от задачи.</p>
+                                        <p>Код работает только тогда, когда отправитель и получатель используют <strong>одну и ту же кодовую таблицу</strong>.</p>
+                                    </div>
+                                    <div class="theory-visual">
+                                        <div class="code-examples">
+                                            <div class="code-example">
+                                                <div class="code-example-title">
+                                                    <i class="fas fa-satellite-dish"></i>
+                                                    <span>Азбука Морзе</span>
+                                                </div>
+                                                <div class="code-example-content">
+                                                    А · — &nbsp;&nbsp; Б — · · · &nbsp;&nbsp; В · — —
+                                                </div>
+                                            </div>
+                                            <div class="code-example">
+                                                <div class="code-example-title">
+                                                    <i class="fas fa-barcode"></i>
+                                                    <span>Штрих-код</span>
+                                                </div>
+                                                <div class="code-example-content">
+                                                    || ||| | |||| | ||| ||| |
+                                                </div>
+                                            </div>
+                                            <div class="code-example">
+                                                <div class="code-example-title">
+                                                    <i class="fas fa-music"></i>
+                                                    <span>Нотная запись</span>
+                                                </div>
+                                                <div class="code-example-content">
+                                                    ♪ ♫ ♩ ♬ → мелодия
+                                                </div>
+                                            </div>
+                                            <div class="code-example">
+                                                <div class="code-example-title">
+                                                    <i class="fas fa-font"></i>
+                                                    <span>Unicode</span>
+                                                </div>
+                                                <div class="code-example-content">
+                                                    А → U+0410 &nbsp;&nbsp; Я → U+042F
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Блок 2 -->
+                        <div class="accordion-item">
+                            <button class="accordion-header" onclick="toggleAccordion(this)">
+                                <i class="fas fa-table"></i>
+                                <span>Классификация кодов</span>
+                                <i class="fas fa-chevron-down accordion-arrow"></i>
+                            </button>
+                            <div class="accordion-body">
+                                <div class="theory-columns">
+                                    <div class="theory-text">
+                                        <p class="subtopic-title">По длине кодовых слов</p>
+                                        <p>Если все кодовые слова <strong>одинаковой длины</strong> — код <strong>равномерный</strong>.</p>
+                                        <p>Если длина <strong>разная</strong> — код <strong>неравномерный</strong>.</p>
+                                    </div>
+                                    <div class="theory-visual">
+                                        <div class="compare-grid">
+                                            <div class="compare-item">
+                                                <div class="compare-title">Равномерный</div>
+                                                <div class="compare-content">
+                                                    А=00, Б=01, В=10<br>
+                                                    <span class="hint">(все по 2 бита)</span>
+                                                </div>
+                                            </div>
+                                            <div class="compare-item">
+                                                <div class="compare-title">Неравномерный</div>
+                                                <div class="compare-content">
+                                                    А=0, Б=10, В=110<br>
+                                                    <span class="hint">(разная длина)</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="theory-columns">
+                                    <div class="theory-text">
+                                        <p class="subtopic-title">По однозначности декодирования</p>
+                                        <p>Если сообщение можно прочитать <strong>единственным способом</strong> — код <strong>однозначный</strong>.</p>
+                                        <p>Если способов <strong>несколько</strong> — код <strong>неоднозначный</strong>.</p>
+                                    </div>
+                                    <div class="theory-visual">
+                                        <div class="compare-grid">
+                                            <div class="compare-item">
+                                                <div class="compare-title">Однозначный</div>
+                                                <div class="compare-content">
+                                                    {0, 10, 11}<br>
+                                                    А=0, Б=10, В=11<br><br>
+                                                    011 → А+В<br>
+                                                    <span class="hint">(только один вариант)</span>
+                                                </div>
+                                            </div>
+                                            <div class="compare-item">
+                                                <div class="compare-title">Неоднозначный</div>
+                                                <div class="compare-content">
+                                                    {0, 01, 10}<br>
+                                                    А=0, Б=01, В=10<br><br>
+                                                    010 → Б+А или А+В<br>
+                                                    <span class="hint">(два варианта — проблема!)</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Блок 3 -->
+                        <div class="accordion-item">
+                            <button class="accordion-header" onclick="toggleAccordion(this)">
+                                <i class="fas fa-check-double"></i>
+                                <span>Условие Фано</span>
+                                <i class="fas fa-chevron-down accordion-arrow"></i>
+                            </button>
+                            <div class="accordion-body">
+                                <div class="theory-columns">
+                                    <div class="theory-text">
+                                        <p>Чтобы неравномерный код был <strong>однозначным</strong>, используют условие Фано.</p>
+                                        <p><strong>Прямое условие:</strong> ни одно кодовое слово не является началом (префиксом) другого.</p>
+                                        <p><strong>Обратное условие:</strong> ни одно кодовое слово не является концом (суффиксом) другого.</p>
+                                        <p>Если выполнено <strong>хотя бы одно</strong> из условий — код однозначный.</p>
+                                    </div>
+                                    <div class="theory-visual">
+                                        <div class="compare-grid">
+                                            <div class="compare-item">
+                                                <div class="compare-title">Условие выполнено</div>
+                                                <div class="compare-content">
+                                                    {01, 10, 11}<br><br>
+                                                    01 не начало 10 и 11<br>
+                                                    10 не начало 01 и 11<br>
+                                                    11 не начало 01 и 10<br><br>
+                                                    <span class="hint">Код однозначный ✅</span>
+                                                </div>
+                                            </div>
+                                            <div class="compare-item">
+                                                <div class="compare-title">Условие нарушено</div>
+                                                <div class="compare-content">
+                                                    {0, 01, 10}<br><br>
+                                                    0 — начало 01<br>
+                                                    0 — конец 10<br><br>
+                                                    <span class="hint">Код неоднозначный ❌</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Блок 4 -->
+                        <div class="accordion-item">
+                            <button class="accordion-header" onclick="toggleAccordion(this)">
+                                <i class="fas fa-tree"></i>
+                                <span>Дерево кодов</span>
+                                <i class="fas fa-chevron-down accordion-arrow"></i>
+                            </button>
+                            <div class="accordion-body">
+                                <div class="theory-columns">
+                                    <div class="theory-text">
+                                        <p><strong>Дерево кодов</strong> — наглядный способ проверки условия Фано.</p>
+                                        <p>Правила:</p>
+                                        <ul>
+                                            <li>корень — начало;</li>
+                                            <li>левое ребро означает 0, правое — 1;</li>
+                                            <li>листья (конечные узлы) — буквы;</li>
+                                            <li>путь от корня до листа — код буквы.</li>
+                                        </ul>
+                                        <p>Главное правило: буква может стоять <strong>только на листе</strong>. Если буква стоит на внутреннем узле — её код является началом чужого кода.</p>
+                                    </div>
+                                    <div class="theory-visual">
+                                        <div class="compare-grid">
+                                            <div class="compare-item">
+                                                <div class="compare-title">Правильно</div>
+                                                <div class="compare-content" style="display:flex; justify-content:center;">
+                                                    <svg viewBox="0 0 300 240" xmlns="http://www.w3.org/2000/svg" style="max-width: 300px; width: 100%;">
+                                                        <line x1="150" y1="40" x2="70" y2="110" stroke="#7f8c8d" stroke-width="2"/>
+                                                        <line x1="150" y1="40" x2="230" y2="110" stroke="#7f8c8d" stroke-width="2"/>
+                                                        <line x1="230" y1="110" x2="190" y2="180" stroke="#7f8c8d" stroke-width="2"/>
+                                                        <line x1="230" y1="110" x2="270" y2="180" stroke="#7f8c8d" stroke-width="2"/>
+
+                                                        <text x="95" y="70" fill="#3498db" font-weight="bold" font-size="14">0</text>
+                                                        <text x="200" y="70" fill="#3498db" font-weight="bold" font-size="14">1</text>
+                                                        <text x="200" y="140" fill="#3498db" font-weight="bold" font-size="14">0</text>
+                                                        <text x="255" y="140" fill="#3498db" font-weight="bold" font-size="14">1</text>
+
+                                                        <circle cx="150" cy="40" r="14" fill="#2c3e50"/>
+                                                        <text x="150" y="45" fill="white" text-anchor="middle" font-size="12">•</text>
+
+                                                        <circle cx="230" cy="110" r="14" fill="#2c3e50"/>
+                                                        <text x="230" y="115" fill="white" text-anchor="middle" font-size="12">•</text>
+
+                                                        <circle cx="70" cy="110" r="16" fill="#3498db"/>
+                                                        <text x="70" y="116" fill="white" text-anchor="middle" font-weight="bold" font-size="14">А</text>
+
+                                                        <circle cx="190" cy="180" r="16" fill="#3498db"/>
+                                                        <text x="190" y="186" fill="white" text-anchor="middle" font-weight="bold" font-size="14">Б</text>
+
+                                                        <circle cx="270" cy="180" r="16" fill="#3498db"/>
+                                                        <text x="270" y="186" fill="white" text-anchor="middle" font-weight="bold" font-size="14">В</text>
+
+                                                        <text x="150" y="225" fill="#27ae60" text-anchor="middle" font-weight="bold" font-size="12">Все буквы — в листьях ✅</text>
+                                                    </svg>
+                                                </div>
+                                            </div>
+                                            <div class="compare-item">
+                                                <div class="compare-title">Неправильно</div>
+                                                <div class="compare-content" style="display:flex; justify-content:center;">
+                                                    <svg viewBox="0 0 300 240" xmlns="http://www.w3.org/2000/svg" style="max-width: 300px; width: 100%;">
+                                                        <line x1="150" y1="40" x2="70" y2="110" stroke="#7f8c8d" stroke-width="2"/>
+                                                        <line x1="70" y1="110" x2="150" y2="180" stroke="#e74c3c" stroke-width="2" stroke-dasharray="5,3"/>
+
+                                                        <text x="95" y="80" fill="#3498db" font-weight="bold" font-size="14">0</text>
+                                                        <text x="115" y="150" fill="#e74c3c" font-weight="bold" font-size="14">1</text>
+
+                                                        <circle cx="150" cy="40" r="14" fill="#2c3e50"/>
+                                                        <text x="150" y="45" fill="white" text-anchor="middle" font-size="12">•</text>
+
+                                                        <circle cx="70" cy="110" r="18" fill="#e74c3c"/>
+                                                        <text x="70" y="116" fill="white" text-anchor="middle" font-weight="bold" font-size="14">А</text>
+
+                                                        <circle cx="150" cy="180" r="16" fill="#e74c3c"/>
+                                                        <text x="150" y="186" fill="white" text-anchor="middle" font-weight="bold" font-size="14">Б</text>
+
+                                                        <text x="150" y="225" fill="#e74c3c" text-anchor="middle" font-weight="bold" font-size="12">А — на внутреннем узле ❌</text>
+                                                    </svg>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========== ПРАКТИКА ========== -->
+                <div class="section-block">
+                    <h3 class="section-title"><i class="fas fa-gamepad"></i> Практика</h3>
+
+                    <!-- Интерактив №1 -->
+                    <div class="practice-card">
+                        <div class="practice-header">
+                            <h3>1. Однозначное декодирование</h3>
+                        </div>
+
+                        <!-- Закодированное сообщение -->
+                        <div class="task-block">
+                            <div class="task-label">Закодированное сообщение:</div>
+                            <div class="encoded-message" id="encodedMessage">—</div>
+                        </div>
+
+                        <!-- Варианты кода -->
+                        <div class="task-block">
+                            <div class="task-label">Выберите вариант, обеспечивающий однозначное декодирование. В наборе есть лишние буквы.</div>
+                            <div class="code-options" id="codeOptions"></div>
+                        </div>
+
+                        <!-- Ввод слова -->
+                        <div class="task-block">
+                            <div class="task-label">Введите расшифрованное слово (5 букв)</div>
+                            <input type="text" id="decodedInput" class="input-field" placeholder="Введите слово">
+                        </div>
+
+                        <!-- Кнопки -->
+                        <div class="input-row">
+                            <button class="btn btn-fixed" onclick="checkDecodingAnswer()">ПРОВЕРИТЬ</button>
+                            <button class="btn btn-fixed" onclick="generateDecodingTask()">НОВАЯ ИГРА</button>
+                        </div>
+
+                        <!-- Пояснение -->
+                        <div class="result-text" id="decodingResult"></div>
+                    </div>
+
+                    <!-- Интерактив №2 -->
+                    <div class="practice-card">
+                        <div class="practice-header">
+                            <h3>2. Дерево кодов</h3>
+                        </div>
+
+                        <!-- Условие задачи -->
+                        <div class="instruction" id="treeTaskCondition">Загрузка задания...</div>
+
+                        <!-- Инструкция -->
+                        <div class="task-label">Постройте дерево и расставьте буквы. Кликните по узлу для выбора действий.</div>
+
+                        <!-- Дерево -->
+                        <div class="tree-container">
+                            <svg id="treeSvg" viewBox="0 0 900 450"></svg>
+                            <div class="node-panel" id="nodePanel"></div>
+                        </div>
+
+                        <!-- Ввод кода -->
+                        <div class="task-block">
+                            <div class="task-label" id="treeInputLabel">Введите код для буквы:</div>
+                            <input type="text" id="treeCodeInput" class="input-field" placeholder="Например: 110">
+                        </div>
+
+                        <!-- Кнопки -->
+                        <div class="input-row">
+                            <button class="btn btn-fixed" onclick="checkTreeAnswer()">ПРОВЕРИТЬ</button>
+                            <button class="btn btn-fixed" onclick="generateTreeTask()">НОВАЯ ИГРА</button>
+                        </div>
+
+                        <!-- Результат -->
+                        <div class="result-text" id="treeResult"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== ВКЛАДКА 2: Кодирование текста ==================== -->
+            <section id="tab2" class="tab-content">
+                <h2><i class="fas fa-keyboard"></i> Кодирование текста</h2>
+
+                <!-- ========== ТЕОРИЯ ========== -->
+                <div class="section-block">
+                    <h3 class="section-title"><i class="fas fa-book-open"></i> Теория</h3>
+
+                    <div class="accordion">
+                        <!-- Блок 1 -->
+                        <div class="accordion-item">
+                            <button class="accordion-header" onclick="toggleAccordion(this)">
+                                <i class="fas fa-info-circle"></i>
+                                <span>Что такое кодирование текста</span>
+                                <i class="fas fa-chevron-down accordion-arrow"></i>
+                            </button>
+                            <div class="accordion-body">
+                                <div class="theory-columns">
+                                    <div class="theory-text">
+                                        <p>Любой текст в компьютере — это <strong>последовательность чисел</strong>. Каждый символ (буква, цифра, знак препинания) получает свой уникальный код, а весь текст превращается в цепочку из нулей и единиц.</p>
+                                        <p><strong>Кодовая таблица</strong> — это «словарь», который ставит в соответствие каждому символу его двоичный код.</p>
+                                        <p><strong>Мощность алфавита (N)</strong> — полное количество символов в используемом алфавите.</p>
+                                        <p><strong>Информационный вес символа (i)</strong> — количество бит, которое отводится для хранения кода одного символа.</p>
+                                    </div>
+                                    <div class="theory-visual">
+                                        <svg viewBox="0 0 420 180" xmlns="http://www.w3.org/2000/svg" style="max-width: 100%; height: auto;">
+                                            <!-- Текст "Кот" -->
+                                            <rect x="20" y="50" width="120" height="70" rx="10" fill="#3498db"/>
+                                            <text x="80" y="95" text-anchor="middle" font-family="Courier New, monospace" font-size="30" font-weight="bold" fill="white">
+                                                Кот
+                                            </text>
+
+                                            <!-- Стрелка -->
+                                            <line x1="160" y1="85" x2="235" y2="85" stroke="#2c3e50" stroke-width="3"/>
+                                            <polygon points="240,85 230,79 230,91" fill="#2c3e50"/>
+                                            <text x="200" y="75" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" fill="#7f8c8d">
+                                                код
+                                            </text>
+
+                                            <!-- Двоичный код -->
+                                            <rect x="255" y="35" width="150" height="100" rx="10" fill="#f8f9fa" stroke="#3498db" stroke-width="2"/>
+                                            <text x="330" y="62" text-anchor="middle" font-family="Courier New, monospace" font-size="11" fill="#2c3e50">
+                                                11010000 10111010
+                                            </text>
+                                            <text x="330" y="84" text-anchor="middle" font-family="Courier New, monospace" font-size="11" fill="#2c3e50">
+                                                11010000 10111110
+                                            </text>
+                                            <text x="330" y="106" text-anchor="middle" font-family="Courier New, monospace" font-size="11" fill="#2c3e50">
+                                                11010001 10000010
+                                            </text>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Блок 2 -->
+                        <div class="accordion-item">
+                            <button class="accordion-header" onclick="toggleAccordion(this)">
+                                <i class="fas fa-language"></i>
+                                <span>Кодировки: ASCII и Unicode</span>
+                                <i class="fas fa-chevron-down accordion-arrow"></i>
+                            </button>
+                            <div class="accordion-body">
+                                <div class="theory-columns">
+                                    <div class="theory-text">
+                                        <p><strong>ASCII</strong> — первый международный стандарт. Был <strong>7-битным</strong> и включал <strong>128 символов</strong>: латиницу, цифры, знаки препинания и управляющие символы.</p>
+                                        <p>Позже для национальных алфавитов стали использовать <strong>8-й бит</strong> — это добавило ещё 128 символов (всего 256). Но для русских букв было создано несколько <strong>несовместимых</strong> кодировок: Windows-1251, КОИ-8, CP-866.</p>
+                                        <p><strong>Unicode</strong> — единый стандарт для всех языков мира. Каждому символу присвоен уникальный номер.</p>
+                                        <p><strong>UTF-8</strong> — самая популярная кодировка Unicode. Переменная длина: <strong>1–4 байта</strong> на символ. Латиница — 1 байт, кириллица — 2 байта, иероглифы — 3–4 байта.</p>
+                                    </div>
+                                    <div class="theory-visual">
+                                        <div class="table-scroll">
+                                            <table class="theory-table">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Символ</th>
+                                                        <th>Двоичный код</th>
+                                                        <th>Десятичный</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr><td>A</td><td>01000001</td><td>65</td></tr>
+                                                    <tr><td>B</td><td>01000010</td><td>66</td></tr>
+                                                    <tr><td>a</td><td>01100001</td><td>97</td></tr>
+                                                    <tr><td>b</td><td>01100010</td><td>98</td></tr>
+                                                    <tr><td>0</td><td>00110000</td><td>48</td></tr>
+                                                    <tr><td>1</td><td>00110001</td><td>49</td></tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Блок 3 -->
+                        <div class="accordion-item">
+                            <button class="accordion-header" onclick="toggleAccordion(this)">
+                                <i class="fas fa-calculator"></i>
+                                <span>Формула <span class="formula-var">I</span> = K × i</span>
+                                <i class="fas fa-chevron-down accordion-arrow"></i>
+                            </button>
+                            <div class="accordion-body">
+                                <div class="theory-columns">
+                                    <div class="theory-text">
+                                        <p><strong><span class="formula-var">I</span> = K × i</strong></p>
+                                        <ul>
+                                            <li><strong><span class="formula-var">I</span></strong> — информационный объём всего сообщения (бит);</li>
+                                            <li><strong>K</strong> — количество символов в сообщении;</li>
+                                            <li><strong>i</strong> — информационный вес одного символа (бит).</li>
+                                        </ul>
+                                        <p>Чтобы найти <strong>i</strong>, используют формулу Хартли: <strong>N = 2^i</strong>, где N — мощность алфавита. То есть i — это степень, в которую нужно возвести 2, чтобы получить N. Если N не является точной степенью двойки, i округляется <strong>вверх</strong>.</p>
+                                    </div>
+                                    <div class="theory-visual">
+                                        <div class="code-example">
+                                            <div class="code-example-title">
+                                                <i class="fas fa-lightbulb"></i>
+                                                <span>Пример</span>
+                                            </div>
+                                            <div class="code-example-content">
+                                                Пароль из 10 символов,<br>
+                                                алфавит 26 букв.<br><br>
+                                                N = 26 → 2⁵ = 32 ≥ 26 → i = 5 бит<br>
+                                                I = 10 × 5 = 50 бит<br>
+                                                В байтах: ⌈50 / 8⌉ = 7 байт
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Блок 4 -->
+                        <div class="accordion-item">
+                            <button class="accordion-header" onclick="toggleAccordion(this)">
+                                <i class="fas fa-lightbulb"></i>
+                                <span>Почему i = log₂N</span>
+                                <i class="fas fa-chevron-down accordion-arrow"></i>
+                            </button>
+                            <div class="accordion-body">
+                                <div class="theory-columns">
+                                    <div class="theory-text">
+                                        <p><strong>Два символа.</strong> Например, есть алфавит из двух букв: А и Б. Чтобы их закодировать, достаточно 1 бита: А=0, Б=1. Всего 1 бит — это 2 варианта (2¹ = 2).</p>
+                                        <p><strong>Три символа.</strong> Появляется буква В. Одного бита мало, ведь он даёт только 2 варианта. Нужно 2 бита: А=00, Б=01, В=10. Остаётся код 11 — резерв для четвёртой буквы. Итого: 2 бита — это максимум 4 варианта (2² = 4).</p>
+                                        <p><strong>Пять символов.</strong> Двух бит уже не хватает. Нужно 3 бита: А=000, Б=001, В=010, Г=011, Д=100. Остальные (101, 110, 111) — резерв. 3 бита: 2³ = максимум 8 вариантов.</p>
+                                        <p><strong>Вывод.</strong> Двойка в основании — это количество значений (0 и 1). Степень — это количество бит. Отсюда и формула N ≤ 2^i. Чтобы найти i, нужно понять, в какую степень возвести 2, чтобы получить N — это и есть логарифм по основанию 2.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========== ПРАКТИКА ========== -->
+                <div class="section-block">
+                    <h3 class="section-title"><i class="fas fa-gamepad"></i> Практика</h3>
+
+                    <!-- Интерактив №1: Маджонг -->
+                    <div class="practice-card">
+                        <div class="practice-header">
+                            <h3>1. Маджонг: степени двоек и единицы информации</h3>
+                        </div>
+
+                        <div class="mahjong-info">
+                            <div class="mahjong-timer">
+                                <i class="fas fa-clock"></i> Время: <span id="mahjongTime">00:00</span>
+                            </div>
+                            <div class="mahjong-best">
+                                <i class="fas fa-trophy"></i> Лучший результат: <span id="mahjongBest">—</span>
+                            </div>
+                            <div class="mahjong-found">
+                                Найдено пар: <span id="mahjongFound">0</span> / <span id="mahjongTotal">8</span>
+                            </div>
+                        </div>
+
+                        <div class="mahjong-grid" id="mahjongGrid"></div>
+
+                        <div class="input-row">
+                            <button class="btn btn-fixed" onclick="startMahjongGame()">НОВАЯ ИГРА</button>
+                        </div>
+
+                        <div class="result-text" id="mahjongResult"></div>
+                    </div>
+
+                    <!-- Интерактив №2: Задача №11 -->
+                    <div class="practice-card">
+                        <div class="practice-header">
+                            <h3>2. Объём информации: <span class="formula-var">I</span> = K × i</h3>
+                        </div>
+
+                        <div class="instruction" id="passwordTaskText">Загрузка задания...</div>
+
+                        <div class="task-block">
+                            <div class="task-label">Ваш ответ (целое число Кбайт):</div>
+                            <input type="number" id="passwordAnswer" class="input-field" placeholder="Введите число" min="0">
+                            <div class="attempt-counter" id="passwordAttempts">Попытка: 1 из 2</div>
+                        </div>
+
+                        <div class="input-row">
+                            <button class="btn btn-fixed" id="passwordCheckBtn" onclick="checkPasswordAnswer()">ПРОВЕРИТЬ</button>
+                            <button class="btn btn-fixed" onclick="generatePasswordTask()">НОВАЯ ИГРА</button>
+                        </div>
+
+                        <div class="result-text" id="passwordResult"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== ВКЛАДКА 3: Кодирование изображений ==================== -->
+            <section id="tab3" class="tab-content">
+                <h2><i class="fas fa-image"></i> Кодирование изображений</h2>
+
+                <!-- ========== ТЕОРИЯ ========== -->
+                <div class="section-block">
+                    <h3 class="section-title"><i class="fas fa-book-open"></i> Теория</h3>
+
+                    <div class="accordion">
+                        <!-- Блок 1 -->
+                        <div class="accordion-item">
+                            <button class="accordion-header" onclick="toggleAccordion(this)">
+                                <i class="fas fa-info-circle"></i>
+                                <span>Как компьютер хранит изображение</span>
+                                <i class="fas fa-chevron-down accordion-arrow"></i>
+                            </button>
+                            <div class="accordion-body">
+                                <div class="theory-columns">
+                                    <div class="theory-text">
+                                        <p>Изображение на экране — это <strong>сетка из пикселей</strong>. Компьютер хранит информацию о каждом пикселе отдельно (каким цветом его закрасить), поэтому картинка — это просто <strong>набор чисел</strong>.</p>
+                                        <p>Есть два способа хранения:</p>
+                                        <ul>
+                                            <li><strong>Растровое</strong> — сетка пикселей (фото, скриншоты). Чем больше пикселей, тем чётче картинка, но и больше памяти.</li>
+                                            <li><strong>Векторное</strong> — формулы и геометрические фигуры (логотипы, чертежи). Занимает мало места и не теряет качество при увеличении.</li>
+                                        </ul>
+                                    </div>
+                                    <div class="theory-visual">
+                                        <svg viewBox="0 0 420 200" xmlns="http://www.w3.org/2000/svg" style="max-width: 100%; height: auto;">
+                                            <!-- Заголовки -->
+                                            <text x="100" y="25" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="bold" fill="#2c3e50">Растровое</text>
+                                            <text x="310" y="25" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="bold" fill="#2c3e50">Векторное</text>
+
+                                            <!-- Растр: сетка 5×5 -->
+                                            <g transform="translate(50, 45)">
+                                                <rect x="0" y="0" width="100" height="100" fill="none" stroke="#2c3e50" stroke-width="2"/>
+                                                <line x1="20" y1="0" x2="20" y2="100" stroke="#3498db" stroke-width="1"/>
+                                                <line x1="40" y1="0" x2="40" y2="100" stroke="#3498db" stroke-width="1"/>
+                                                <line x1="60" y1="0" x2="60" y2="100" stroke="#3498db" stroke-width="1"/>
+                                                <line x1="80" y1="0" x2="80" y2="100" stroke="#3498db" stroke-width="1"/>
+                                                <line x1="0" y1="20" x2="100" y2="20" stroke="#3498db" stroke-width="1"/>
+                                                <line x1="0" y1="40" x2="100" y2="40" stroke="#3498db" stroke-width="1"/>
+                                                <line x1="0" y1="60" x2="100" y2="60" stroke="#3498db" stroke-width="1"/>
+                                                <line x1="0" y1="80" x2="100" y2="80" stroke="#3498db" stroke-width="1"/>
+                                                <!-- Закрашенные пиксели -->
+                                                <rect x="20" y="20" width="20" height="20" fill="#3498db"/>
+                                                <rect x="60" y="40" width="20" height="20" fill="#3498db"/>
+                                                <rect x="40" y="60" width="20" height="20" fill="#3498db"/>
+                                            </g>
+                                            <text x="100" y="175" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#7f8c8d">Сетка пикселей</text>
+
+                                            <!-- Вектор: фигуры -->
+                                            <g transform="translate(240, 45)">
+                                                <circle cx="35" cy="25" r="30" fill="none" stroke="#3498db" stroke-width="3"/>
+                                                <rect x="75" y="40" width="50" height="50" fill="none" stroke="#2c3e50" stroke-width="3"/>
+                                                <polygon points="35,60 10,110 60,110" fill="none" stroke="#3498db" stroke-width="3"/>
+                                            </g>
+                                            <text x="310" y="175" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#7f8c8d">Формулы и фигуры</text>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Блок 2 -->
+                        <div class="accordion-item">
+                            <button class="accordion-header" onclick="toggleAccordion(this)">
+                                <i class="fas fa-palette"></i>
+                                <span>Глубина цвета и палитра</span>
+                                <i class="fas fa-chevron-down accordion-arrow"></i>
+                            </button>
+                            <div class="accordion-body">
+                                <div class="theory-columns">
+                                    <div class="theory-text">
+                                        <p><strong>Глубина цвета (i)</strong> — это количество бит, которое отводится на один пиксель.</p>
+                                        <p>Чем больше бит, тем больше разных цветов можно закодировать. Связь между количеством цветов (<strong>N</strong>) и глубиной цвета (<strong>i</strong>) выражается формулой:</p>
+                                        <p style="font-size: 1.3rem; text-align: center;"><strong>N = 2<sup>i</sup></strong></p>
+                                        <p><strong>Палитра</strong> — это таблица, в которой каждому цвету присвоен свой номер. Если в изображении используется не больше 256 цветов, компьютер хранит не сам цвет, а его номер в палитре. На один номер хватает 1 байта (8 бит) — это экономит память.</p>
+                                    </div>
+                                    <div class="theory-visual">
+                                        <div class="table-scroll">
+                                            <table class="theory-table">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Глубина</th>
+                                                        <th>Цветов</th>
+                                                        <th>Название</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr><td>1 бит</td><td>2</td><td>ч/б</td></tr>
+                                                    <tr><td>4 бита</td><td>16</td><td>палитра</td></tr>
+                                                    <tr><td>8 бит</td><td>256</td><td>палитра</td></tr>
+                                                    <tr><td>16 бит</td><td>65536</td><td>High Color</td></tr>
+                                                    <tr><td>24 бита</td><td>16,7 млн</td><td>True Color</td></tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Блок 3 -->
+                        <div class="accordion-item">
+                            <button class="accordion-header" onclick="toggleAccordion(this)">
+                                <i class="fas fa-tint"></i>
+                                <span>Цветовая модель RGB</span>
+                                <i class="fas fa-chevron-down accordion-arrow"></i>
+                            </button>
+                            <div class="accordion-body">
+                                <div class="theory-columns">
+                                    <div class="theory-text">
+                                        <p>Если в изображении больше 256 цветов, палитру не используют. Вместо неё применяют <strong>цветовую модель RGB</strong>.</p>
+                                        <p>Любой цвет на экране — это смесь трёх каналов: <strong>R</strong> (красный), <strong>G</strong> (зелёный), <strong>B</strong> (синий). На каждый канал отводится по <strong>8 бит</strong> (значение от 0 до 255).</p>
+                                        <p>Итого на один пиксель: <strong>3 × 8 = 24 бита</strong>. Это позволяет закодировать 2²⁴ ≈ <strong>16,7 млн цветов</strong> — режим <strong>True Color</strong>.</p>
+                                        <p>В HTML цвет записывают в <strong>шестнадцатеричном виде (HEX)</strong>, например: <code>#FF0000</code> — красный, <code>#FFFFFF</code> — белый, <code>#000000</code> — чёрный.</p>
+                                    </div>
+                                    <div class="theory-visual">
+                                        <div class="table-scroll">
+                                            <table class="theory-table">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Цвет</th>
+                                                        <th>R</th>
+                                                        <th>G</th>
+                                                        <th>B</th>
+                                                        <th>HEX</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr><td><span style="display:inline-block; width:14px; height:14px; background:#FF0000; border-radius:3px; margin-right:5px; vertical-align:middle;"></span>Красный</td><td>255</td><td>0</td><td>0</td><td>#FF0000</td></tr>
+                                                    <tr><td><span style="display:inline-block; width:14px; height:14px; background:#00FF00; border-radius:3px; margin-right:5px; vertical-align:middle;"></span>Зелёный</td><td>0</td><td>255</td><td>0</td><td>#00FF00</td></tr>
+                                                    <tr><td><span style="display:inline-block; width:14px; height:14px; background:#0000FF; border-radius:3px; margin-right:5px; vertical-align:middle;"></span>Синий</td><td>0</td><td>0</td><td>255</td><td>#0000FF</td></tr>
+                                                    <tr><td><span style="display:inline-block; width:14px; height:14px; background:#FFFFFF; border:1px solid #ccc; border-radius:3px; margin-right:5px; vertical-align:middle;"></span>Белый</td><td>255</td><td>255</td><td>255</td><td>#FFFFFF</td></tr>
+                                                    <tr><td><span style="display:inline-block; width:14px; height:14px; background:#000000; border-radius:3px; margin-right:5px; vertical-align:middle;"></span>Чёрный</td><td>0</td><td>0</td><td>0</td><td>#000000</td></tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Блок 4 -->
+                        <div class="accordion-item">
+                            <button class="accordion-header" onclick="toggleAccordion(this)">
+                                <i class="fas fa-calculator"></i>
+                                <span>Объём изображения и типовая задача</span>
+                                <i class="fas fa-chevron-down accordion-arrow"></i>
+                            </button>
+                            <div class="accordion-body">
+                                <div class="theory-columns">
+                                    <div class="theory-text">
+                                        <p>Чтобы узнать, сколько памяти займёт изображение, используют формулу:</p>
+                                        <p style="font-size: 1.3rem; text-align: center;"><strong><span class="formula-var">I</span> = K × i</strong></p>
+                                        <ul>
+                                            <li><strong><span class="formula-var">I</span></strong> — информационный объём (в битах);</li>
+                                            <li><strong>K</strong> — количество пикселей (ширина × высота);</li>
+                                            <li><strong>i</strong> — глубина цвета (сколько бит на один пиксель).</li>
+                                        </ul>
+                                        <p>Перевод единиц — тот же, что и для текста: 1 байт = 8 бит, 1 Кбайт = 1024 байт, 1 Мбайт = 1024 Кбайт.</p>
+                                        <p><strong>Задача:</strong> Фотограф делает снимки размером 1920×1080 пикселей с палитрой из 256 цветов. Снимки группируются в пакеты по 10 штук. Какой минимальный объём памяти (в Мбайт) нужен для одного пакета?</p>
+                                    </div>
+                                    <div class="theory-visual">
+                                        <div class="compare-item" style="width: 100%;">
+                                            <div class="compare-title">Решение</div>
+                                            <div class="compare-content" style="font-family: 'Segoe UI', sans-serif;">
+                                                1. <code>i = ⌈log₂256⌉ = 8 бит</code><br><br>
+                                                2. <code>K = 1920 × 1080 = 2 073 600</code> пикселей<br><br>
+                                                3. Объём одного снимка: <code><span class="formula-var">I</span> = 2 073 600 × 8 = 16 588 800 бит</code><br><br>
+                                                4. Объём пакета из 10: <code>16 588 800 × 10 = 165 888 000 бит</code><br><br>
+                                                5. Перевод в Мбайты:<br>
+                                                <code>165 888 000 ÷ 8 ÷ 1024 ÷ 1024 ≈ 19,78</code> Мбайт<br><br>
+                                                6. Округление <strong>вверх</strong> до целых: <code>20</code> Мбайт<br><br>
+                                                <strong style="color: #27ae60; font-size: 1.1rem;">Ответ: 20 Мбайт</strong>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========== ПРАКТИКА ========== -->
+                <div class="section-block">
+                    <h3 class="section-title"><i class="fas fa-gamepad"></i> Практика</h3>
+
+                    <!-- Интерактив №1: Собери цвет -->
+                    <div class="practice-card">
+                        <div class="practice-header">
+                            <h3>1. Собери цвет</h3>
+                        </div>
+
+                        <div class="task-label">Подберите RGB-значения так, чтобы получился заданный цвет:</div>
+
+                        <div class="color-picker">
+                            <div class="color-target-block">
+                                <div class="color-label">Эталон</div>
+                                <div class="color-box" id="colorTarget"></div>
+                                <div class="color-hex" id="colorTargetHex">#000000</div>
+                            </div>
+                            <div class="color-current-block">
+                                <div class="color-label">Ваш цвет</div>
+                                <div class="color-box" id="colorCurrent"></div>
+                                <div class="color-hex" id="colorCurrentHex">#000000</div>
+                            </div>
+                        </div>
+
+                        <div class="sliders">
+                            <div class="slider-row">
+                                <span class="slider-label">R:</span>
+                                <input type="range" min="0" max="255" value="128" id="sliderR" class="slider slider-red" oninput="updateCurrentColor()">
+                                <span class="slider-value" id="valueR">128</span>
+                            </div>
+                            <div class="slider-row">
+                                <span class="slider-label">G:</span>
+                                <input type="range" min="0" max="255" value="128" id="sliderG" class="slider slider-green" oninput="updateCurrentColor()">
+                                <span class="slider-value" id="valueG">128</span>
+                            </div>
+                            <div class="slider-row">
+                                <span class="slider-label">B:</span>
+                                <input type="range" min="0" max="255" value="128" id="sliderB" class="slider slider-blue" oninput="updateCurrentColor()">
+                                <span class="slider-value" id="valueB">128</span>
+                            </div>
+                        </div>
+
+                        <div class="input-row">
+                            <button class="btn btn-fixed" onclick="checkColor()">ПРОВЕРИТЬ</button>
+                            <button class="btn btn-fixed" onclick="generateColorTask()">НОВАЯ ИГРА</button>
+                        </div>
+
+                        <div class="result-text" id="colorResult"></div>
+                    </div>
+
+                    <!-- Интерактив №2: Задача №7 -->
+                    <div class="practice-card">
+                        <div class="practice-header">
+                            <h3>2. Кодирование изображений</h3>
+                        </div>
+
+                        <div class="instruction" id="imageTaskText">Загрузка задания...</div>
+
+                        <div class="task-block">
+                            <div class="task-label">Ваш ответ (в снимках):</div>
+                            <input type="number" id="imageAnswer" class="input-field" placeholder="Введите число" min="0">
+                            <div class="attempt-counter" id="imageAttempts">Попытка: 1 из 2</div>
+                        </div>
+
+                        <div class="input-row">
+                            <button class="btn btn-fixed" id="imageCheckBtn" onclick="checkImageAnswer()">ПРОВЕРИТЬ</button>
+                            <button class="btn btn-fixed" onclick="generateImageTask()">НОВАЯ ЗАДАЧА</button>
+                        </div>
+
+                        <div class="result-text" id="imageResult"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== ВКЛАДКА 4: Кодирование звука ==================== -->
+            <section id="tab4" class="tab-content">
+                <h2><i class="fas fa-volume-up"></i> Кодирование звука</h2>
+
+                <!-- ========== ТЕОРИЯ ========== -->
+                <div class="section-block">
+                    <h3 class="section-title"><i class="fas fa-book-open"></i> Теория</h3>
+
+                    <div class="accordion">
+                        <!-- Блок 1 -->
+                        <div class="accordion-item">
+                            <button class="accordion-header" onclick="toggleAccordion(this)">
+                                <i class="fas fa-info-circle"></i>
+                                <span>Как компьютер хранит звук</span>
+                                <i class="fas fa-chevron-down accordion-arrow"></i>
+                            </button>
+                            <div class="accordion-body">
+                                <div class="theory-columns">
+                                    <div class="theory-text">
+                                        <p><strong>Звук</strong> — это непрерывная волна. Компьютер не может хранить волну целиком, он запоминает <strong>отдельные точки (отсчёты)</strong>.</p>
+                                        <p><strong>Дискретизация</strong> — разбиение волны на равные промежутки времени.</p>
+                                        <p><strong>Квантование</strong> — измерение уровня громкости в каждой точке и превращение его в число.</p>
+                                        <p>Чем чаще отсчёты и точнее измерение, тем качественнее звук — но тем больше памяти он занимает.</p>
+                                    </div>
+                                    <div class="theory-visual">
+                                        <svg viewBox="0 0 420 200" xmlns="http://www.w3.org/2000/svg" style="max-width: 100%; height: auto;">
+                                            <!-- Заголовки -->
+                                            <text x="105" y="25" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="bold" fill="#2c3e50">Непрерывная волна</text>
+                                            <text x="315" y="25" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="bold" fill="#2c3e50">Дискретизация</text>
+
+                                            <!-- Плавная волна -->
+                                            <path d="M 20 110 Q 60 40, 105 110 T 190 110" fill="none" stroke="#3498db" stroke-width="3"/>
+
+                                            <!-- Стрелка -->
+                                            <line x1="200" y1="110" x2="230" y2="110" stroke="#2c3e50" stroke-width="2"/>
+                                            <polygon points="230,110 224,106 224,114" fill="#2c3e50"/>
+
+                                            <!-- Дискретизированная волна (та же форма, сдвинута вправо на 230) -->
+                                            <polyline points="250,110 266,88 283,76 300,76 317,88 335,110 353,132 370,144 387,144 404,132 420,110"
+                                                    fill="none" stroke="#3498db" stroke-width="2"/>
+
+                                            <!-- Точки-отсчёты -->
+                                            <g fill="#e74c3c">
+                                                <circle cx="250" cy="110" r="4"/>
+                                                <circle cx="266" cy="88" r="4"/>
+                                                <circle cx="283" cy="76" r="4"/>
+                                                <circle cx="300" cy="76" r="4"/>
+                                                <circle cx="317" cy="88" r="4"/>
+                                                <circle cx="335" cy="110" r="4"/>
+                                                <circle cx="353" cy="132" r="4"/>
+                                                <circle cx="370" cy="144" r="4"/>
+                                                <circle cx="387" cy="144" r="4"/>
+                                                <circle cx="404" cy="132" r="4"/>
+                                                <circle cx="420" cy="110" r="4"/>
+                                            </g>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Блок 2: Параметры звукозаписи и формула -->
+                        <div class="accordion-item">
+                            <button class="accordion-header" onclick="toggleAccordion(this)">
+                                <i class="fas fa-sliders-h"></i>
+                                <span>Параметры звукозаписи и формула объёма</span>
+                                <i class="fas fa-chevron-down accordion-arrow"></i>
+                            </button>
+                            <div class="accordion-body">
+                                <div class="theory-columns">
+                                    <!-- Слева: параметры -->
+                                    <div class="theory-text">
+                                        <p><strong>Частота дискретизации (f)</strong> — сколько отсчётов делается за одну секунду. Измеряется в герцах (Гц). Типичные значения: 8 000 Гц, 16 000 Гц, 44 100 Гц.</p>
+                                        <p><strong>Глубина кодирования (i)</strong> — сколько бит отводится на один отсчёт. Чем больше бит, тем точнее передаётся громкость. Типичные значения: 8, 16, 24, 32 бита.</p>
+                                        <p><strong>Количество каналов (S):</strong> 1 — моно, 2 — стерео, 4 — квадро.</p>
+                                        <p><strong>Время (t)</strong> — длительность звучания в секундах.</p>
+                                    </div>
+
+                                    <!-- Справа: формула -->
+                                    <div class="theory-visual">
+                                        <div class="code-example" style="width: 100%;">
+                                            <div class="code-example-title">
+                                                <i class="fas fa-calculator"></i>
+                                                <span>Формула объёма</span>
+                                            </div>
+                                            <div class="code-example-content" style="text-align: center; padding-left: 0;">
+                                                <p style="font-size: 1.4rem; margin-bottom: 15px;"><strong><span class="formula-var">I</span> = f × i × t × S</strong></p>
+                                                <ul style="text-align: left; font-family: 'Segoe UI', sans-serif; font-size: 0.95rem; line-height: 1.6;">
+                                                    <li><strong><span class="formula-var">I</span></strong> — информационный объём (бит);</li>
+                                                    <li><strong>f</strong> — частота дискретизации (Гц);</li>
+                                                    <li><strong>i</strong> — глубина кодирования (бит);</li>
+                                                    <li><strong>t</strong> — время звучания (сек);</li>
+                                                    <li><strong>S</strong> — количество каналов.</li>
+                                                </ul>
+                                                <p style="margin-top: 15px; font-size: 0.9rem; color: #7f8c8d;">1 байт = 8 бит, 1 Кбайт = 1024 байт, 1 Мбайт = 1024 Кбайт.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Блок 3 -->
+                        <div class="accordion-item">
+                            <button class="accordion-header" onclick="toggleAccordion(this)">
+                                <i class="fas fa-tasks"></i>
+                                <span>Типовая задача</span>
+                                <i class="fas fa-chevron-down accordion-arrow"></i>
+                            </button>
+                            <div class="accordion-body">
+                                <div class="theory-columns">
+                                    <div class="theory-text">
+                                        <p><strong>Задача:</strong> Лена записывает голосовое сообщение для своей подруги. Перед отправкой сообщение оцифровывается в формате стерео с частотой дискретизации 32 000 Гц и глубиной кодирования 16 бит. Определите наименьшее количество Кбайт, необходимое для сохранения сообщения в памяти (без учёта заголовка), если его длительность — 2 минуты 27 секунд.</p>
+                                    </div>
+                                    <div class="theory-visual">
+                                        <div class="compare-item" style="width: 100%;">
+                                            <div class="compare-title">Решение</div>
+                                            <div class="compare-content" style="font-family: 'Segoe UI', sans-serif;">
+                                                1. Время: <code>t = 2 мин 27 с = 147 с</code><br>
+                                                2. Объём: <code><span class="formula-var">I</span> = 32 000 × 16 × 147 × 2 = 150 528 000 бит</code><br>
+                                                3. Перевод в Кбайты и округление <strong>вверх</strong> до целых (если нужно):<br> 
+                                                <code>150 528 000 ÷ 8 ÷ 1024 = 18 375</code> Кбайт<br>                                                
+                                                <strong style="color: #27ae60; font-size: 1.1rem;">Ответ: 18 375 Кбайт</strong>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========== ПРАКТИКА ========== -->
+                <div class="section-block">
+                    <h3 class="section-title"><i class="fas fa-gamepad"></i> Практика</h3>
+
+                    <!-- Интерактив №1: Восстанови звук -->
+                    <div class="practice-card">
+                        <div class="practice-header">
+                            <h3>1. Восстанови звук</h3>
+                        </div>
+
+                        <div class="task-label">Подберите параметры так, чтобы звук стал чистым, как эталон:</div>
+
+                        <div class="sound-controls">
+                            <button class="btn" onclick="playSoundDemo('etalon')">▶ Эталон</button>
+                            <button class="btn" onclick="playSoundDemo('current')">▶ Ваша запись</button>
+                        </div>
+
+                        <div class="sliders">
+                            <div class="slider-row">
+                                <span class="slider-label">f:</span>
+                                <input type="range" min="8" max="48" step="4" value="8" id="soundFreq" class="slider" oninput="updateSoundPreview()">
+                                <span class="slider-value" id="soundFreqVal">8 кГц</span>
+                            </div>
+                            <div class="slider-row">
+                                <span class="slider-label">i:</span>
+                                <input type="range" min="8" max="24" step="4" value="8" id="soundDepth" class="slider" oninput="updateSoundPreview()">
+                                <span class="slider-value" id="soundDepthVal">8 бит</span>
+                            </div>
+                        </div>
+
+                        <div class="sound-visual-block">
+                            <canvas id="soundCanvas" width="600" height="150"></canvas>
+                        </div>
+
+                        <div class="sound-current">
+                            Качество: <strong id="soundQuality">0%</strong><span id="soundStatus" style="margin-left: 10px;"></span>
+                        </div>
+                    </div>
+
+                    <!-- Интерактив №2: Задача №7 (экономия) -->
+                    <div class="practice-card">
+                        <div class="practice-header">
+                            <h3>2. Кодирование звука</h3>
+                        </div>
+
+                        <div class="instruction" id="audioTaskText">Загрузка задания...</div>
+
+                        <div class="task-block">
+                            <div class="task-label">Ваш ответ (в Гбайт):</div>
+                            <input type="number" id="audioAnswer" class="input-field" placeholder="Введите целое число" min="0">
+                            <div class="attempt-counter" id="audioAttempts">Попытка: 1 из 2</div>
+                        </div>
+
+                        <div class="input-row">
+                            <button class="btn btn-fixed" id="audioCheckBtn" onclick="checkAudioAnswer()">ПРОВЕРИТЬ</button>
+                            <button class="btn btn-fixed" onclick="generateAudioTask()">НОВАЯ ЗАДАЧА</button>
+                        </div>
+
+                        <div class="result-text" id="audioResult"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== ВКЛАДКА 5: Кодирование чисел ==================== -->
+            <section id="tab5" class="tab-content">
+                <h2><i class="fas fa-hashtag"></i> Кодирование чисел</h2>
+
+                <!-- ========== ТЕОРИЯ ========== -->
+                <div class="section-block">
+                    <h3 class="section-title"><i class="fas fa-book-open"></i> Теория</h3>
+
+                    <div class="accordion">
+                        <!-- Блок 1 -->
+                        <div class="accordion-item">
+                            <button class="accordion-header" onclick="toggleAccordion(this)">
+                                <i class="fas fa-info-circle"></i>
+                                <span>Как компьютер хранит числа</span>
+                                <i class="fas fa-chevron-down accordion-arrow"></i>
+                            </button>
+                            <div class="accordion-body">
+                                <div class="theory-columns">
+                                    <div class="theory-text">
+                                        <p>В компьютере все числа — это <strong>наборы нулей и единиц</strong>. Но числа бывают <strong>положительные</strong> и <strong>отрицательные</strong>, <strong>целые</strong> и <strong>дробные</strong>.</p>
+                                        <p>В 8 битах можно закодировать:</p>
+                                        <ul>
+                                            <li><strong>Беззнаковые числа</strong> — от <code>0</code> до <code>255</code> (все биты — на число).</li>
+                                            <li><strong>Числа со знаком</strong> — от <code>−128</code> до <code>+127</code> (первый бит — знак).</li>
+                                        </ul>
+                                        <p>Сами по себе биты ничего не значат. Смысл появляется, когда мы <strong>договариваемся</strong>, как их читать. Эта «договорённость» называется <strong>типом данных</strong>.</p>
+                                        <p>В языке C, например, есть:</p>
+                                        <ul>
+                                            <li><code>unsigned char</code> — беззнаковое (0…255);</li>
+                                            <li><code>signed char</code> — знаковое (−128…+127).</li>
+                                        </ul>
+                                    </div>
+                                    <div class="theory-visual">
+                                        <div class="code-example" style="width: 100%;">
+                                            <div class="code-example-title">
+                                                <i class="fas fa-microchip"></i>
+                                                <span>Одни и те же биты — разный смысл</span>
+                                            </div>
+                                            <div class="code-example-content" style="text-align: center; padding-left: 0;">
+                                                <p style="font-size: 1.4rem; font-family: 'Courier New', monospace; letter-spacing: 4px; margin-bottom: 20px;">11111111</p>
+                                                <p style="font-size: 1.5rem; color: #7f8c8d; margin: 10px 0;">↓</p>
+                                                <div style="text-align: left; background: white; padding: 15px; border-radius: 8px; border: 1px solid #e0e0e0; margin-bottom: 15px;">
+                                                    <p style="margin-bottom: 10px;"><strong>Тип данных:</strong></p>
+                                                    <p><code>unsigned char</code> → <strong style="color: #27ae60;">255</strong></p>
+                                                    <p><code>signed char</code> → <strong style="color: #e74c3c;">−1</strong></p>
+                                                </div>
+                                                <p style="font-size: 1.5rem; color: #7f8c8d; margin: 10px 0;">↓</p>
+                                                <div style="text-align: left; background: white; padding: 15px; border-radius: 8px; border: 1px solid #e0e0e0;">
+                                                    <p style="margin-bottom: 10px;"><strong>Смысл:</strong></p>
+                                                    <p>📁 Размер файла — 255 байт</p>
+                                                    <p>🌡 Температура — −1°C</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Блок 2 -->
+                        <div class="accordion-item">
+                            <button class="accordion-header" onclick="toggleAccordion(this)">
+                                <i class="fas fa-code"></i>
+                                <span>Прямой, обратный и дополнительный код</span>
+                                <i class="fas fa-chevron-down accordion-arrow"></i>
+                            </button>
+                            <div class="accordion-body">
+                                <div class="theory-columns">
+                                    <div class="theory-text">
+                                        <p>Для отрицательных чисел используют три способа записи:</p>
+                                        <ul>
+                                            <li><strong>Прямой код</strong> — старший бит означает знак (<code>0</code> — плюс, <code>1</code> — минус), остальные — модуль числа.</li>
+                                            <li><strong>Обратный код</strong> — все биты модуля <strong>инвертируются</strong> (кроме знака).</li>
+                                            <li><strong>Дополнительный код</strong> — обратный код <strong>+ 1</strong>.</li>
+                                        </ul>
+                                        <p>В компьютере для хранения отрицательных чисел используется именно <strong>дополнительный код</strong>. Прямой и обратный — это <strong>промежуточные шаги</strong>, чтобы его получить.</p>
+                                        <p>Из-за знакового бита диапазон сужается: вместо <code>0…255</code> получаем <code>−128…+127</code>.</p>
+                                        <p>Главное преимущество дополнительного кода: <strong>вычитание заменяется сложением</strong>. Процессору не нужен отдельный блок вычитания — быстрее и дешевле.</p>
+                                    </div>
+                                    <div class="theory-visual">
+                                        <div class="code-example" style="width: 100%;">
+                                            <div class="code-example-title">
+                                                <i class="fas fa-calculator"></i>
+                                                <span>Пример: 5 − 3</span>
+                                            </div>
+                                            <div class="code-example-content" style="font-family: 'Courier New', monospace; font-size: 0.95rem;">
+                                                <p>1. +5 = <code>00000101</code></p>
+                                                <p>2. −3:</p>
+                                                <p style="padding-left: 20px;">модуль 3 = <code>00000011</code></p>
+                                                <p style="padding-left: 20px;">обратный = <code>11111100</code></p>
+                                                <p style="padding-left: 20px;">+1 = <code>11111101</code></p>
+                                                <p>3. Складываем:</p>
+<pre style="margin: 10px 0; line-height: 1.4; font-family: 'Courier New', monospace; font-size: 0.95rem; background: #f8f9fa; padding: 10px; border-radius: 6px;">
+  00000101
++ 11111101
+──────────
+ 100000010</pre>
+                                                <p>4. Старший бит (переполнение) отбрасываем:</p>
+                                                <p style="margin-top: 10px;"><code>00000010</code> = <strong style="color: #27ae60;">2</strong></p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Блок 3 -->
+                        <div class="accordion-item">
+                            <button class="accordion-header" onclick="toggleAccordion(this)">
+                                <i class="fas fa-divide"></i>
+                                <span>Дробные числа</span>
+                                <i class="fas fa-chevron-down accordion-arrow"></i>
+                            </button>
+                            <div class="accordion-body">
+                                <div class="theory-columns">
+                                    <div class="theory-text">
+                                        <p>Целые числа хранить просто. А как хранить <strong>3,14</strong>?</p>
+                                        <ul>
+                                            <li><strong>Фиксированная запятая</strong> — заранее известно, сколько бит на целую и дробную часть.
+                                                <br>Пример: 8 бит, 4 на целую, 4 на дробную → <code>1011,0101</code>.</li>
+                                            <li><strong>Плавающая запятая</strong> — число хранится как <code>мантисса × 2<sup>порядок</sup></code>.
+                                                <br>Аналогия: <code>1234 = 1,234 × 10³</code>.
+                                                <br>Стандарт <strong>IEEE 754</strong>: 32 бита (1 — знак, 8 — порядок, 23 — мантисса).</li>
+                                        </ul>
+                                    </div>
+                                    <div class="theory-visual">
+                                        <div class="code-example" style="width: 100%;">
+                                            <div class="code-example-title">
+                                                <i class="fas fa-search"></i>
+                                                <span>Пример: 1011,0101₂</span>
+                                            </div>
+                                            <div class="code-example-content" style="font-family: 'Courier New', monospace; font-size: 0.95rem;">
+                                                <p><strong>Целая часть:</strong></p>
+                                                <p><code>1011 = 1×8 + 0×4 + 1×2 + 1×1 = 11</code></p>
+                                                <p style="margin-top: 10px;"><strong>Дробная часть:</strong></p>
+                                                <p><code>0101 = 0×0,5 + 1×0,25 + 0×0,125 + 1×0,0625 = 0,3125</code></p>
+                                                <p style="margin-top: 10px;"><strong>Итого:</strong></p>
+                                                <p><code>1011,0101₂ = 11,3125₁₀</code></p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========== ПРАКТИКА ========== -->
+                <div class="section-block">
+                    <h3 class="section-title"><i class="fas fa-gamepad"></i> Практика</h3>
+
+                    <!-- Интерактив №1: Дополнительный код (биты) -->
+                    <div class="practice-card">
+                        <div class="practice-header">
+                            <h3>1. Переведи число в дополнительный код</h3>
+                        </div>
+
+                        <div class="task-label">Соберите 8-битный дополнительный код для числа <strong id="numTarget">−37</strong>:</div>
+
+                        <div class="bits-container" id="numBitsContainer"></div>
+
+                        <div class="bits-value">
+                            Текущее число: <strong id="numCurrentValue">0</strong>
+                        </div>
+
+                        <div class="input-row">
+                            <button class="btn btn-fixed" onclick="checkNumAnswer()">ПРОВЕРИТЬ</button>
+                            <button class="btn btn-fixed" onclick="generateNumTask()">НОВАЯ ИГРА</button>
+                        </div>
+
+                        <div class="result-text" id="numResult"></div>
+                    </div>
+
+                    <!-- Интерактив №2: Плавающая запятая -->
+                    <div class="practice-card">
+                        <div class="practice-header">
+                            <h3>2. Число с плавающей запятой</h3>
+                        </div>
+
+                        <div class="task-label">
+                            Переведите число <strong id="floatTarget">1,101₂ × 2³</strong> в десятичную систему:<br>
+                            <span style="font-size: 0.9rem; color: #7f8c8d; font-weight: normal;">Мантисса — 3 бита после запятой (для простоты; в IEEE 754 на дробную часть отводится 23 бита).</span>
+                        </div>
+
+                        <div class="task-block">
+                            <input type="number" id="floatAnswer" class="input-field" placeholder="Введите целое число" min="0">
+                            <div class="attempt-counter" id="floatAttempts">Попытка: 1 из 2</div>
+                        </div>
+
+                        <div class="input-row">
+                            <button class="btn btn-fixed" id="floatCheckBtn" onclick="checkFloatAnswer()">ПРОВЕРИТЬ</button>
+                            <button class="btn btn-fixed" onclick="generateFloatTask()">НОВАЯ ИГРА</button>
+                        </div>
+
+                        <div class="result-text" id="floatResult"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== ВКЛАДКА 6: Сжатие информации ==================== -->
+            <section id="tab6" class="tab-content">
+                <h2><i class="fas fa-compress-arrows-alt"></i> Сжатие информации</h2>
+
+                <!-- ========== ТЕОРИЯ ========== -->
+                <div class="section-block">
+                    <h3 class="section-title"><i class="fas fa-book-open"></i> Теория</h3>
+
+                    <div class="accordion">
+                        <!-- Блок 1 -->
+                        <div class="accordion-item">
+                            <button class="accordion-header" onclick="toggleAccordion(this)">
+                                <i class="fas fa-info-circle"></i>
+                                <span>Зачем сжимать и какие бывают потери</span>
+                                <i class="fas fa-chevron-down accordion-arrow"></i>
+                            </button>
+                            <div class="accordion-body">
+                                <div class="theory-columns">
+                                    <div class="theory-text">
+                                        <p><strong>Сжатие</strong> — это уменьшение объёма данных. Нужно, чтобы <strong>экономить место</strong> на диске и <strong>быстрее передавать</strong> файлы по сети.</p>
+                                        <p>Есть два подхода:</p>
+                                        <ul>
+                                            <li><strong>Без потерь</strong> — данные восстанавливаются <strong>полностью</strong>. Используется для текстов, программ, архивов. Методы: RLE, Хаффман, LZ77, LZW. Форматы: ZIP, RAR, PNG, GIF.</li>
+                                            <li><strong>С потерями</strong> — часть данных <strong>удаляется</strong>, но это почти незаметно. Используется для фото, видео, музыки. Методы: JPEG, MP3, MPEG. Сильное сжатие, но качество страдает.</li>
+                                        </ul>
+                                    </div>
+                                    <div class="theory-visual">
+                                        <div class="compare-grid">
+                                            <div class="compare-item">
+                                                <div class="compare-title">Без потерь</div>
+                                                <img src="img/no-loss.png" alt="Без потерь" style="width: 100%; border-radius: 8px;">
+                                                <p style="text-align: center; font-size: 0.9rem; color: #27ae60; margin-top: 8px;">Качество сохраняется</p>
+                                            </div>
+                                            <div class="compare-item">
+                                                <div class="compare-title">С потерями</div>
+                                                <img src="img/with-loss.png" alt="С потерями" style="width: 100%; border-radius: 8px;">
+                                                <p style="text-align: center; font-size: 0.9rem; color: #e74c3c; margin-top: 8px;">Видны артефакты</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Блок 2 -->
+                        <div class="accordion-item">
+                            <button class="accordion-header" onclick="toggleAccordion(this)">
+                                <i class="fas fa-compress"></i>
+                                <span>Методы сжатия: RLE и Хаффман</span>
+                                <i class="fas fa-chevron-down accordion-arrow"></i>
+                            </button>
+                            <div class="accordion-body">
+                                <div class="theory-columns">
+                                    <!-- RLE -->
+                                    <div class="theory-visual">
+                                        <div class="code-example" style="width: 100%;">
+                                            <div class="code-example-title">
+                                                <i class="fas fa-compress"></i>
+                                                <span>RLE (кодирование длин серий)</span>
+                                            </div>
+                                            <div class="code-example-content" style="text-align: left; padding-left: 0; font-family: 'Segoe UI', sans-serif; letter-spacing: 0;">
+                                                <p>Простейший метод <strong>без потерь</strong>. Если символ повторяется подряд, вместо него записывают «сколько раз» + «какой символ».</p>
+                                                <p>В реальных файлах используют <strong>байтовый формат</strong>:</p>
+                                                <ul style="margin: 10px 0 10px 20px; font-size: 0.95rem; line-height: 1.6;">
+                                                    <li><strong>Управляющий байт</strong> (старший бит = <code>1</code>) — «повтори следующий байт N раз».</li>
+                                                    <li><strong>Управляющий байт</strong> (старший бит = <code>0</code>) — «следующие N байт без изменений».</li>
+                                                </ul>
+                                                <p><strong>Пример:</strong> <code>ААААА Б В Г</code> → <code>10000101 А 00000011 Б В Г</code>.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Хаффман -->
+                                    <div class="theory-visual">
+                                        <div class="code-example" style="width: 100%;">
+                                            <div class="code-example-title">
+                                                <i class="fas fa-tree"></i>
+                                                <span>Метод Хаффмана</span>
+                                            </div>
+                                            <div class="code-example-content" style="text-align: left; padding-left: 0; font-family: 'Segoe UI', sans-serif; letter-spacing: 0;">
+                                                <p>Сжатие <strong>без потерь</strong>: <strong>частые символы</strong> получают <strong>короткие коды</strong>, а редкие — <strong>длинные</strong>.</p>
+                                                <p>Строится <strong>дерево Хаффмана</strong>:</p>
+                                                <ul style="margin: 10px 0 10px 20px; font-size: 0.95rem; line-height: 1.6;">
+                                                    <li>Листья — символы.</li>
+                                                    <li>Вес листа — частота символа.</li>
+                                                    <li>Каждый раз берём <strong>два узла с наименьшими весами</strong> и объединяем.</li>
+                                                </ul>
+                                                <p>Коды Хаффмана <strong>всегда префиксные</strong> (однозначно декодируются — условие Фано из вкладки 1).</p>
+                                                <p><strong>Пример:</strong> <code>А=4, Б=2, В=1</code> → коды <code>А=0, Б=10, В=11</code>.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ========== ПРАКТИКА ========== -->
+                <div class="section-block">
+                    <h3 class="section-title"><i class="fas fa-gamepad"></i> Практика</h3>
+
+                    <!-- Интерактив №1: RLE -->
+                    <div class="practice-card">
+                        <div class="practice-header">
+                            <h3>1. Сожми строку методом RLE</h3>
+                        </div>
+
+                        <div class="task-label">Сожмите строку в байтовом формате (одной строкой, без пробелов):</div>
+                        <div class="encoded-message" id="rleTarget" style="font-size: 1.5rem; letter-spacing: 3px;">—</div>
+
+                        <div class="task-block">
+                            <div class="task-label">Ваш ответ:</div>
+                            <input type="text" id="rleAnswer" class="input-field" placeholder="Например: 10000101А00000011БВГ">
+                            <div class="attempt-counter" id="rleAttempts">Попытка: 1 из 2</div>
+                        </div>
+
+                        <div class="input-row">
+                            <button class="btn btn-fixed" id="rleCheckBtn" onclick="checkRLEAnswer()">ПРОВЕРИТЬ</button>
+                            <button class="btn btn-fixed" onclick="generateRLETask()">НОВАЯ ИГРА</button>
+                        </div>
+
+                        <div class="result-text" id="rleResult"></div>
+                    </div>
+
+                    <!-- Интерактив №2: Хаффман -->
+                    <div class="practice-card">
+                        <div class="practice-header">
+                            <h3>2. Построй дерево Хаффмана</h3>
+                        </div>
+
+                        <div class="instruction" id="huffmanTaskText">Загрузка задания...</div>
+
+                        <div class="huffman-tree-container" style="position: relative; overflow-x: auto;">
+                            <svg id="huffmanSvg" viewBox="0 0 800 400" style="width: 100%; min-height: 400px; display: block;"></svg>
+                        </div>
+
+                        <div class="input-row">
+                            <button class="btn btn-fixed" onclick="checkHuffmanAnswer()">ПРОВЕРИТЬ</button>
+                            <button class="btn btn-fixed" onclick="generateHuffmanTask()">НОВАЯ ИГРА</button>
+                        </div>
+
+                        <div class="result-text" id="huffmanResult"></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>© НИУ «МЭИ», Институт дистанционного и дополнительного образования</p>
+        </footer>
+    </div>
+
+    <script src="script.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест Горизонтального Дерева Хаффмана</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        #huffmanSvg {
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background: #fafafa;
+        }
+        .huffman-tree-container {
+            position: relative;
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+        .info {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Горизонтальное Дерево Хаффмана (Тест)</h1>
+        
+        <div class="info">
+            <strong>Проверка:</strong> Дерево должно строиться слева направо (root → листья вбок), 
+            а не сверху вниз. Круги должны оставаться круглыми, текст — читаемым.
+        </div>
+
+        <div class="huffman-tree-container">
+            <svg id="huffmanSvg" viewBox="0 0 400 600"></svg>
+        </div>
+
+        <button onclick="testTree()">Попробовать дерево</button>
+    </div>
+
+    <script>
+        // Простой тест с деревьями Хаффмана
+        let huffmanForest = [];
+        let huffmanNextId = 1;
+        let huffmanSelected = [];
+
+        function createLeaf(ch, w) {
+            return {
+                id: huffmanNextId++,
+                ch: ch,
+                w: w,
+                left: null,
+                right: null,
+                depth: 0,
+                x: 0
+            };
+        }
+
+        function testTree() {
+            // Создаем несколько листьев
+            huffmanForest = [
+                createLeaf('А', 5),
+                createLeaf('Б', 3),
+                createLeaf('В', 8),
+                createLeaf('Г', 2)
+            ];
+            renderHuffmanTree();
+        }
+
+        function renderHuffmanTree() {
+            const svg = document.getElementById('huffmanSvg');
+            const NS = 'http://www.w3.org/2000/svg';
+            svg.innerHTML = '';
+
+            // --- 1. РАСЧЁТ КООРДИНАТ (Рекурсивно) ---
+            let slot = 0;
+            let maxDepth = 0;
+            let nodes = [];
+
+            function walk(node, depth) {
+                maxDepth = Math.max(maxDepth, depth);
+                if (!node.left) {
+                    node.x = slot++;
+                } else {
+                    walk(node.left, depth + 1);
+                    walk(node.right, depth + 1);
+                    node.x = (node.left.x + node.right.x) / 2;
+                }
+                node.depth = depth;
+                nodes.push(node);
+            }
+
+            huffmanForest.forEach(tree => {
+                walk(tree, 0);
+                slot += 0.6; // Отступ между деревьями в лесу
+            });
+
+            // Horizontal layout: depth → X (вбок), slot → Y (вниз)
+            const xs = (d) => 40 + d * Math.min(100, 600 / Math.max(1, maxDepth));
+            const ys = (x) => 40 + (x / Math.max(1, slot - 0.6)) * 320;
+
+            // --- 2. РИСУЕМ СВЯЗИ И УЗЛЫ ---
+            nodes.forEach(n => {
+                if (n.left) {
+                    [[n.left, '0'], [n.right, '1']].forEach(([child, bit]) => {
+                        const line = document.createElementNS(NS, 'line');
+                        // Horizontal layout: depth → X, slot → Y
+                        line.setAttribute('x1', xs(n.depth)); line.setAttribute('y1', ys(n.x));
+                        line.setAttribute('x2', xs(child.depth)); line.setAttribute('y2', ys(child.x));
+                        line.setAttribute('stroke', '#666');
+                        line.setAttribute('stroke-width', '2');
+                        svg.appendChild(line);
+
+                        const t = document.createElementNS(NS, 'text');
+                        t.setAttribute('class', 'bit-label');
+                        t.setAttribute('x', (xs(n.depth) + xs(child.depth)) / 2 + (bit === '0' ? -8 : 8));
+                        t.setAttribute('y', (ys(n.x) + ys(child.x)) / 2);
+                        t.setAttribute('text-anchor', 'middle');
+                        t.setAttribute('font-size', '12');
+                        t.setAttribute('fill', '#333');
+                        t.textContent = bit;
+                        svg.appendChild(t);
+                    });
+                }
+
+                // КЛЮЧЕВОЕ: Узел активен, если он является корнем одного из деревьев в лесу
+                const isActive = huffmanForest.some(tree => tree.id === n.id);
+
+                const g = document.createElementNS(NS, 'g');
+                
+                if (isActive) {
+                    g.setAttribute('class', 'active-node');
+                    g.onclick = (e) => {
+                        e.stopPropagation();
+                        toggleHuffmanNode(n.id);
+                    };
+                    g.style.cursor = 'pointer';
+                } else {
+                    g.setAttribute('class', 'merged-node');
+                }
+                
+                // Horizontal layout: depth → X, slot → Y
+                g.setAttribute('transform', `translate(${xs(n.depth)}, ${ys(n.x)})`);
+
+                let innerHtml = `<circle r="20" fill="${isActive ? '#4CAF50' : '#9E9E9E'}" stroke="#333" stroke-width="2"></circle>`;
+                if (!n.left) {
+                    innerHtml += `<text class="char-text" text-anchor="middle" dy="5" font-size="14" fill="white" font-weight="bold">${n.ch}</text>`;
+                    innerHtml += `<text class="freq-text" text-anchor="middle" y="30" font-size="12" fill="#333">${n.w}</text>`;
+                } else {
+                    innerHtml += `<text class="char-text" text-anchor="middle" dy="5" font-size="14" fill="white" font-weight="bold">${n.w}</text>`;
+                }
+                g.innerHTML = innerHtml;
+                svg.appendChild(g);
+            });
+        }
+
+        function toggleHuffmanNode(id) {
+            let targetNode = huffmanForest.find(t => t.id === id);
+            if (!targetNode) return;
+
+            const pos = huffmanSelected.indexOf(id);
+            if (pos !== -1) {
+                huffmanSelected.splice(pos, 1);
+            } else {
+                huffmanSelected.push(id);
+                
+                if (huffmanSelected.length === 2) {
+                    executeMerge();
+                }
+            }
+            renderHuffmanTree();
+        }
+
+        function executeMerge() {
+            let n1 = null, n2 = null;
+            huffmanForest.forEach((tree) => {
+                if (tree.id === huffmanSelected[0]) n1 = tree;
+                if (tree.id === huffmanSelected[1]) n2 = tree;
+            });
+
+            if (!n1 || !n2) return;
+
+            const newWeight = n1.w + n2.w;
+            const newNode = {
+                id: huffmanNextId++,
+                w: newWeight,
+                left: n1,
+                right: n2
+            };
+
+            huffmanForest = huffmanForest.filter(t => t !== n1 && t !== n2);
+            huffmanForest.push(newNode);
+            huffmanSelected = [];
+            
+            renderHuffmanTree();
+        }
+    </script>
+</body>
+</html>

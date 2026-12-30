@@ -469,6 +469,9 @@ function renderTree() {
     svg.innerHTML = '';
     if (!treeRoot) return;
 
+    // preserveAspectRatio остаётся xMidYMid meet — SVG масштабируется целиком, круги не искажаются.
+    // На мобильных контейнер даёт фикс. ширину через CSS, поэтому дерево крупное.
+
     // Считаем координаты узлов
     function calc(node, xMin, xMax, depth) {
         if (!node) return;
@@ -2199,22 +2202,46 @@ function renderHuffmanTree() {
         slot += 0.6; // Отступ между деревьями в лесу
     });
 
-    const xs = (x) => 50 + (x / Math.max(1, slot - 0.6)) * 700;
-    const ys = (d) => 40 + d * Math.min(70, 300 / Math.max(1, maxDepth));
+    // Проверка ширины экрана: на мобильных — вертикальный layout, на десктопе — горизонтальный
+    const isMobile = window.innerWidth < 992;
+    
+    let xs, ys;
+    if (isMobile) {
+        // Мобильный: глубина → X (вбок), слот → Y (вниз) — вертикальное дерево
+        xs = (d) => 40 + d * Math.min(100, 600 / Math.max(1, maxDepth));
+        ys = (x) => 40 + (x / Math.max(1, slot - 0.6)) * 320;
+    } else {
+        // Десктоп: слот → X (вбок), глубина → Y (вниз) — горизонтальное дерево (как было)
+        xs = (x) => 40 + (x / Math.max(1, slot - 0.6)) * 700;
+        ys = (d) => 40 + d * Math.min(70, 300 / Math.max(1, maxDepth));
+    }
 
     // --- 2. РИСУЕМ СВЯЗИ И УЗЛЫ ---
     nodes.forEach(n => {
         if (n.left) {
             [[n.left, '0'], [n.right, '1']].forEach(([child, bit]) => {
                 const line = document.createElementNS(NS, 'line');
-                line.setAttribute('x1', xs(n.x)); line.setAttribute('y1', ys(n.depth));
-                line.setAttribute('x2', xs(child.x)); line.setAttribute('y2', ys(child.depth));
+                // Адаптивные координаты в зависимости от ширины экрана
+                if (isMobile) {
+                    // Мобильный: глубина → X, слот → Y
+                    line.setAttribute('x1', xs(n.depth)); line.setAttribute('y1', ys(n.x));
+                    line.setAttribute('x2', xs(child.depth)); line.setAttribute('y2', ys(child.x));
+                } else {
+                    // Десктоп: слот → X, глубина → Y
+                    line.setAttribute('x1', xs(n.x)); line.setAttribute('y1', ys(n.depth));
+                    line.setAttribute('x2', xs(child.x)); line.setAttribute('y2', ys(child.depth));
+                }
                 svg.appendChild(line);
 
                 const t = document.createElementNS(NS, 'text');
                 t.setAttribute('class', 'bit-label');
-                t.setAttribute('x', (xs(n.x) + xs(child.x)) / 2 + (bit === '0' ? -8 : 8));
-                t.setAttribute('y', (ys(n.depth) + ys(child.depth)) / 2);
+                if (isMobile) {
+                    t.setAttribute('x', (xs(n.depth) + xs(child.depth)) / 2 + (bit === '0' ? -8 : 8));
+                    t.setAttribute('y', (ys(n.x) + ys(child.x)) / 2);
+                } else {
+                    t.setAttribute('x', (xs(n.x) + xs(child.x)) / 2 + (bit === '0' ? -8 : 8));
+                    t.setAttribute('y', (ys(n.depth) + ys(child.depth)) / 2);
+                }
                 t.textContent = bit;
                 svg.appendChild(t);
             });
@@ -2236,7 +2263,14 @@ function renderHuffmanTree() {
             g.setAttribute('class', 'merged-node');
         }
         
-        g.setAttribute('transform', `translate(${xs(n.x)}, ${ys(n.depth)})`);
+        // Адаптивная трансформация в зависимости от ширины экрана
+        if (isMobile) {
+            // Мобильный: глубина → X, слот → Y
+            g.setAttribute('transform', `translate(${xs(n.depth)}, ${ys(n.x)})`);
+        } else {
+            // Десктоп: слот → X, глубина → Y
+            g.setAttribute('transform', `translate(${xs(n.x)}, ${ys(n.depth)})`);
+        }
 
         let innerHtml = `<circle r="20"></circle>`;
         if (!n.left) {
@@ -2383,6 +2417,20 @@ function showHuffmanResult(type, html) {
     result.innerHTML = html;
 }
 
+function updateHuffmanViewBox() {
+    const svg = document.getElementById('huffmanSvg');
+    if (!svg) return;
+    
+    const isMobile = window.innerWidth < 992;
+    if (isMobile) {
+        // Мобильный: вертикальный layout (высокий SVG)
+        svg.setAttribute('viewBox', '0 0 400 600');
+    } else {
+        // Десктоп: горизонтальный layout (широкий SVG)
+        svg.setAttribute('viewBox', '0 0 800 400');
+    }
+}
+
 // ========== ИНИЦИАЛИЗАЦИЯ ==========
 document.addEventListener('DOMContentLoaded', () => {
     // Открываем первый блок в каждой вкладке
@@ -2417,4 +2465,13 @@ document.addEventListener('DOMContentLoaded', () => {
     generateFloatTask();
     generateRLETask();
     generateHuffmanTask();
+
+    // Перерисовка дерева при смене ориентации/размера окна
+    window.addEventListener('resize', () => {
+        if (treeRoot) renderTree();
+        updateHuffmanViewBox();
+    });
+    
+    // Устанавливаем начальный viewBox для кода Хаффмана
+    updateHuffmanViewBox();
 });
